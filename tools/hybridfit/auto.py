@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Classify a connected measured part. No vehicle type, part name, or world-up assumptions."""
 import numpy as np, trimesh as tr
 from scipy.spatial import ConvexHull

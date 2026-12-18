@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Create a portable source/candidate atlas with true plane intersections."""
 import base64,html,sys,json,io
 from pathlib import Path

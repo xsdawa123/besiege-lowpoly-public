@@ -1,6 +1,6 @@
 # IS-3 R4 复跑
 
-> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly)　｜　© 2026 xsd
+> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly-public)　｜　© 2026 xsd
 
 > **模型适配说明**
 > 本项目的生成测试以 GPT-6.3 为准。如需适配其他模型，请自行调整提示词、工具调用方式和流程参数，并重新验证生成结果。

@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Render each assembly in the parent frame. Refit projection and views to the member mesh."""
 import argparse,sys,subprocess
 from pathlib import Path

@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Recover a through-opening and minimize patch count on its two boundaries."""
 import numpy as np, shapely as sh, trimesh as tr
 from .codec import controls,checked,Surface,unit,Spec

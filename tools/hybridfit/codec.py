@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """One record per ID73. The sampled mesh is a view, never re-segmented."""
 from pathlib import Path
 from dataclasses import asdict

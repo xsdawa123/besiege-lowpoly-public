@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Blender contact sheets, using local geometry and observed errors to find views."""
 from pathlib import Path
 import numpy as np,trimesh as tr,sys,os,argparse,json,subprocess

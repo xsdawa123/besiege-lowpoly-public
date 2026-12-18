@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 import numpy as np,trimesh as tr,sys,json,uuid,copy
 import xml.etree.ElementTree as E
 from pathlib import Path

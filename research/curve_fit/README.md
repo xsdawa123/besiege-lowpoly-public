@@ -1,6 +1,6 @@
 # 用少量 Besiege 曲边蒙皮拟合高面数模型
 
-> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly)　｜　© 2026 xsd
+> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly-public)　｜　© 2026 xsd
 
 ## 结论与实验范围
 

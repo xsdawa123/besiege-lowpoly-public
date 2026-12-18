@@ -1,6 +1,6 @@
 # Besiege 蒙皮如何从边生成曲面
 
-> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly)　｜　© 2026 xsd
+> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly-public)　｜　© 2026 xsd
 
 依据本机安装版 `Assembly-CSharp.dll` 反编译，并在隔离 Unity 5.4.0f3 里调用原程序集验证。几何对象是 ID71 节点、ID72 边块和 ID73 蒙皮。以下顺序对应已经载入的有效边环，描述静态构建时的中面、网格和厚度。
 

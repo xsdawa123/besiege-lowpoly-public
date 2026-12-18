@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Start every new mesh project here. Keep legacy benchmark drivers separate."""
 from pathlib import Path
 import argparse,subprocess,sys,json

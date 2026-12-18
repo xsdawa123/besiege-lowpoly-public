@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Besiege 71/72/73 几何复算。NumPy 2，位置均以机器局部坐标输入。"""
 from dataclasses import dataclass
 import xml.etree.ElementTree as ET

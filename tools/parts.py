@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Source inventory, isolated measurements and review ledger. No vehicle IDs."""
 import argparse,json,hashlib,sys,subprocess,os
 from pathlib import Path

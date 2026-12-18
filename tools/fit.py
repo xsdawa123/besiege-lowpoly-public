@@ -1,4 +1,4 @@
-# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly-public
 """Fit design planes to selected mesh triangles. Axes and signs belong to the caller."""
 import numpy as np
 def surface(tri,hint,angle=7):
