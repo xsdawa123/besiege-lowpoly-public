@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from mesh import *
 from geometry import Scene
 from hybridfit.codec import Spec

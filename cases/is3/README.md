@@ -1,5 +1,7 @@
 # IS-3 R4 复跑
 
+> 项目作者 · xsd　｜　[Besiege 低模转换工作台](https://github.com/xsdawa123/besiege-lowpoly)　｜　© 2026 xsd
+
 从仓库根目录运行。先安装根目录说明中的依赖，并自行准备原始模型。程序校验 ZIP 内 OBJ 的 SHA-256，若网格或分组已变，请使用新车型流程。
 
 ~~~powershell

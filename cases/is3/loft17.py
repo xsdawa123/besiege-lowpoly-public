@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from hybridfit.surface import Surface
 # Targets specify outside rather than the centre sheet, order is clockwise as seen from +Z
 ring=np.array([(-296,1810),(-274,2071),(0,2101),(275,2071),(298,1810),(264,1590),(0,1559),(-281,1586)],float)

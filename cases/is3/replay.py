@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Run the IS-3 source case from a private OBJ archive in an empty local directory."""
 from pathlib import Path
 import argparse, hashlib, json, os, shutil, subprocess, sys

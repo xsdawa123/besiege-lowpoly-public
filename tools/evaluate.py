@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 import sys,json,subprocess,hashlib,shutil
 from pathlib import Path
 import numpy as np,trimesh as t

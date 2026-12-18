@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from pathlib import Path
 import os,sys,hashlib,json,subprocess,shutil,datetime,traceback,argparse
 ROOT=Path(__file__).resolve().parent

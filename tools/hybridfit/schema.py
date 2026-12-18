@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Construct the bare XML layout from field definitions, without a sample save."""
 from xml.etree import ElementTree as ET
 

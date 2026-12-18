@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from mesh import *
 x,y,z=c.T;rows=[];notes={};used=np.zeros(len(c),bool)
 def put(name,*groups,mask=True):

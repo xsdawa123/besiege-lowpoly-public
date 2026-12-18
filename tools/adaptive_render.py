@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Adaptive, registered comparison renders. Receives JSON from cameras.py."""
 from pathlib import Path
 import json,sys

@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Independent first hits of the scoped original, baseline and proposed replacement."""
 import numpy as np,trimesh as tr
 from .ray import engine,cast

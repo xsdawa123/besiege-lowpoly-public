@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Fit a measured mesh independently of an LPBench baseline."""
 import argparse
 from pathlib import Path

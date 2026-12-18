@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from pathlib import Path
 from collections import defaultdict,Counter
 import shutil

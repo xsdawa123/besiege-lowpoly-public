@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """General primitive construction. Input coordinates are in the source scene."""
 import numpy as np,trimesh as tr,json
 from pathlib import Path

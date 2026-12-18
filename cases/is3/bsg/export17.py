@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from pathlib import Path
 import sys, numpy as np, uuid, hashlib
 import os
@@ -32,6 +33,6 @@ def write(path,xml,ball,scale,line):
   v=ET.SubElement(data,'Vector3',key=key)
   for k,f in zip('XYZ',(np.array(Z)-A)/S if key=='end-position' else [0,0,0]):ET.SubElement(v,k).text=fmt(f)
  ET.indent(tree,space='    ')
- path.write_bytes(b'<?xml version="1.0" encoding="utf-8"?>\n<!--Besiege machine save file.-->\n'+ET.tostring(root,encoding='utf-8'))
+ path.write_bytes(b'<?xml version="1.0" encoding="utf-8"?>\n<!--Besiege machine save file. Generated with Besiege LowPoly by xsd. https://github.com/xsdawa123/besiege-lowpoly -->\n'+ET.tostring(root,encoding='utf-8'))
 if __name__=='__main__':
  write(Path('init.bsg'),folder/'skins.blocks.xml',[0,2.1,-3.3],[3.8,.66,10.526],([0,2.2,-2.7],[0,2.2,6.22],55))

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "经许可引用本项目时，请注明 xsd 和项目地址。署名不代替许可。"
+type: software
+title: "Besiege 低模转换工作台"
+authors:
+  - family-names: "xsd"
+repository-code: "https://github.com/xsdawa123/besiege-lowpoly"
+url: "https://github.com/xsdawa123/besiege-lowpoly"

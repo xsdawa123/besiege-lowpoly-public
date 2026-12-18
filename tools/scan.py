@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
 import numpy as np,sys,json

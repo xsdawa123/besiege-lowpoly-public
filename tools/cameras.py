@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Blender contact sheets, using local geometry and observed errors to find views."""
 from pathlib import Path
 import numpy as np,trimesh as tr,sys,os,argparse,json,subprocess
@@ -28,6 +29,7 @@ def panel(d,labels,ids,name,w):
         ImageDraw.Draw(out).text((j*(w+5)+20,9),text,font=font,fill='white')
         for r,i in enumerate(ids):
             out.paste(Image.open(d/str(j)/f'{i}.png').resize((w,h),Image.Resampling.LANCZOS),(j*(w+5),58+r*(h+5)))
+    ImageDraw.Draw(out).text((out.width-20, 9), 'Besiege LowPoly · xsd', font=font, fill='#b3d8de', anchor='ra')
     out.save(d/(name+'.png'))
 def main():
     p=argparse.ArgumentParser(description=__doc__)

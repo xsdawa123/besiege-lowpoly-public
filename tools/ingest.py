@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 from pathlib import Path
 import numpy as np,zipfile,json,hashlib,sys
 from logbook import log

@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd | https://github.com/xsdawa123/besiege-lowpoly
 """Local assembly checks. Sample the front surface in a shared orthographic frame."""
 import argparse,json,hashlib
 from pathlib import Path
