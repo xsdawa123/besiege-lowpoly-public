@@ -149,7 +149,7 @@ class Arc:
                 result[name]=replace(self.specs[name],nodes=v[:4],mids=v[4:],pos=v[0],scale=[h*self.f/10]*3)
                 if checked(result[name]).width!=self.N-1 or checked(result[name]).height!=self.N-1:raise ValueError('grid change')
         return result
-    def optimize(self,order,steps=30,weight=1.,roof=None,level=1.,source=None,anchor=1.):
+    def optimize(self,order,steps=30,weight=1.,roof=None,level=1.,source=None,anchor=1.,rim_weight=0.):
         q=self.q;t=self.t;L=self.size;N=self.N
         ref=self.actual();outward=join(ref,self.order)[-1]
         sd=np.ones_like(q)*L*.016
@@ -158,6 +158,10 @@ class Arc:
         sd[0,[0,3,7],0]=L*.006
         count=q.size+len(q)
         def face_cloud(p):
+            if rim_weight:
+                # Move the sample towards the start of each cell, especially the
+                # first band which the centroid objective tends to miss.
+                return .4*(p[:,:,:-1,:-1]+p[:,:,:-1,1:])+.1*(p[:,:,1:,1:]+p[:,:,1:,:-1])
             return (p[:,:,:-1,:-1]+p[:,:,1:,1:]+p[:,:,1:,:-1]+p[:,:,:-1,1:])*.25
         if source is not None:
             from hybridfit.ray import engine,cast
@@ -187,6 +191,7 @@ class Arc:
             if source is not None:
                 r=dot(face_cloud(p)-desired,normals)*active/(L*.012)
                 # Cauchy-like influence limit: antennas/bolts must not pull the parent sheet.
+                if rim_weight:terms.append(r[:,:,:1]*rim_weight)
                 terms.append(r if anchor==1 else anchor*r/np.sqrt(1+(r/2.8)**2))
                 if anchor!=1:
                     terms.extend([distance*anchor/.024, (p[:,:,0,:,1]-ref[:,:,0,:,1])*anchor/(.018*L)])
@@ -211,3 +216,66 @@ class Arc:
         res=least_squares(lambda x:fun(x)[0],np.zeros(count),jac=jac,bounds=(-1.85,1.85),max_nfev=steps)
         a,h=decode(res.x)
         return self.make(a[0],h[0],order)
+
+    def fit_datum(self, height, steps=50, tolerance=.00065):
+        """Fit the extruded perimeter to a measured horizontal ledge, keeping the cap.
+        Only for strips whose source has a verified level seat. Tolerance is relative
+        to the panel span. Recheck both mirrors, joins and cap on the serialized mesh.
+        """
+        if not np.isfinite(height) or not 0 < tolerance < 1:
+            raise ValueError('invalid ledge plane or tolerance')
+        ref=self.actual()
+        L=self.size
+        base=self.q.copy()
+        bottom=[0,1,4]
+        order=self.order
+        base[:,bottom,1]+=height-np.mean(ref[0,:,0,:,1],axis=1)[:,None]
+        sd=np.full_like(base,.006*L)
+        sd[:,bottom,1]=.016*L
+        sd[:,[2,3,6]]=.0002*L
+        def surface(x):
+            q=base+x.reshape(-1,*base.shape)*sd
+            return spin(patch(cp(q,order),np.broadcast_to(self.t,(len(q),len(order))),self.N),-order)
+        def residual(x):
+            g=surface(x)
+            e,o,s,z,di,n=join(g,order)
+            a,b=adjacent(n)
+            u,v=adjacent(g)
+            terms=[x.reshape(len(g),-1), (g[:,:,0,:,1]-height)/(L*tolerance),
+                   (u[:,:,0,1]-v[:,:,0,1])/(L*.00019),
+                   (g[:,:,-1]-ref[:,:,-1])/(L*.000032),
+                   (g[...,::2]-ref[...,::2])/(L*.009),
+                   e/.006,(a-b)/.006,np.maximum(length(a-b)-.022,0)/.0007,
+                   (o-.002*L)/(.0015*L),np.minimum(o-.00075*L,0)/(.000065*L),
+                   z/(.002*L),s/(.00008*L),np.maximum(s-.000094*L,0)/(.000007*L)]
+            return np.column_stack([t.reshape(len(g),-1) for t in terms])
+        def jac(x):
+            return ((residual(x+1e-5*np.eye(x.size))-residual(x))/1e-5).T
+        fit=least_squares(lambda x:residual(x)[0],np.zeros(base.size),jac=jac,
+                          bounds=(-2.5,2.5),max_nfev=steps)
+        return self.make(base+fit.x.reshape(base.shape)*sd,self.t,order)
+
+
+def datum_gate(arc, datum, result):
+    """Compare the whole lower boundary with a source-measured seat in source units."""
+    if datum is None:
+        return
+    y, tol = float(datum['height']), float(datum['max_error'])
+    if not np.isfinite([y,tol]).all() or tol <= 0:
+        raise ValueError('invalid perimeter measurement')
+    # discover() requires a mirror pair. Check real negative halves as well,
+    # since serialization and grid orientation can differ.
+    rows = []
+    for keys in (arc.pos, arc.neg):
+        for k,o in zip(keys,arc.order,strict=True):
+            mesh = checked(arc.specs[k])
+            p,n = mesh.grid()
+            pair = [np.rot90(mesh.machine(p+sign*n*mesh.h).astype(float)/arc.f,-o)
+                    for sign in (-1,1)]
+            outer = max(pair,key=lambda q:abs(q[:,:,0]-arc.mid).mean())
+            rows.extend(outer[0,:,1])
+    report = dict(samples=len(rows), spread=float(np.ptp(rows)),
+                  error=float(np.max(np.abs(np.asarray(rows)-y))))
+    result['datum'] = report
+    if not np.isfinite(report['error']) or report['error'] > tol:
+        result['issues'].append('datum')

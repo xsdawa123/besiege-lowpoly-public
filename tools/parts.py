@@ -75,8 +75,23 @@ def scan(a):
  cut={};rows=stats(t,island);counts=cuts(t,island,cut)
  for row,c in zip(rows,counts):row['cuts']=c.tolist()
  np.savez_compressed(d/'sections.npz',**cut)
- np.savez_compressed(d/'faces.npz',group=group,island=island,patch=patch,degenerate=np.flatnonzero(length==0),edge=e[starts],count=cnt,incidence=order//3)
- info=dict(source=digest(a.src),blind=a.blind,angle=a.angle,faces=n,groups=int(group.max()+1),islands=len(rows),patches=int(patch.max()+1),degenerate=int((length==0).sum()),boundary=int((cnt==1).sum()),ambiguous=int((cnt>2).sum()),mapping=digest(d/'faces.npz'))
+ # Preserve small material islands even on an otherwise connected or ungrouped shell.
+ material=m['material'] if 'material' in m else np.zeros(n,dtype=np.int32)
+ names=m['materials'].tolist() if 'materials' in m else ['']
+ if material.shape!=(n,) or material.min()<0 or material.max()>=len(names):
+  raise ValueError('invalid material mapping')
+ same=(material[i]==material[j]) & (group[i]==group[j])
+ piece=labels(i[same],j[same],n)
+ ids,seed,count=np.unique(piece,return_index=True,return_counts=True)
+ low=np.full((len(ids),3),np.inf);high=-low
+ np.minimum.at(low,piece,t.min(1));np.maximum.at(high,piece,t.max(1))
+ area=np.bincount(piece,weights=length*.5)
+ write(d/'details.json',dict(materials=names,pieces=[
+  dict(id=int(k),group=int(group[b]),material=int(material[b]),island=int(island[b]),
+       seed=int(b),faces=int(count[k]),area=float(area[k]),bounds=[low[k].tolist(),high[k].tolist()])
+  for k,b in zip(ids,seed)]))
+ np.savez_compressed(d/'faces.npz',piece=piece,material=material,group=group,island=island,patch=patch,degenerate=np.flatnonzero(length==0),edge=e[starts],count=cnt,incidence=order//3)
+ info=dict(pieces=len(ids),materials=len(names),source=digest(a.src),blind=a.blind,angle=a.angle,faces=n,groups=int(group.max()+1),islands=len(rows),patches=int(patch.max()+1),degenerate=int((length==0).sum()),boundary=int((cnt==1).sum()),ambiguous=int((cnt>2).sum()),mapping=digest(d/'faces.npz'))
  write(d/'islands.json',rows);write(d/'groups.json',stats(t,group))
  # compact patch index with bounds and a seed face
  lows=np.full((info['patches'],3),np.inf);highs=-lows
@@ -88,7 +103,7 @@ def partition(d,plan):
  m=np.load(d/'faces.npz');rows=read(plan)
  if not rows or len(set(x['name'] for x in rows))!=len(rows):raise ValueError('Empty or duplicate part names')
  ids=np.full(len(m['group']),-1,dtype=int)
- keys={k:m[k] for k in ['group','island','patch']};keys['face']=np.arange(len(ids))
+ keys={k:m[k] for k in ['group','island','patch','piece','material'] if k in m};keys['face']=np.arange(len(ids))
  for i,row in enumerate(rows):
   sel=np.zeros(len(ids),bool)
   for k,val in row['select'].items():

@@ -1,0 +1,1814 @@
+{
+ "obj_hash": "4b8fcd0ab051d3c98117bfa932c18d7baefbbb4c925e7f84ee0d1e762571d297",
+ "regions": [
+  {
+   "name": "body",
+   "sources": [
+    "body"
+   ],
+   "prefixes": [
+    "body",
+    "tailbody",
+    "nose",
+    "intakeL",
+    "intakeR",
+    "engineL",
+    "engineR",
+    "finL",
+    "finR",
+    "ventralL",
+    "ventralR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -7.2,
+      -5.4,
+      -3.1,
+      -0.25,
+      1.7,
+      3.2,
+      5.3,
+      7.1,
+      8.9,
+      10.4,
+      12.2
+     ],
+     "tolerance": 0.09
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -7.2,
+      -5.4,
+      -3.1,
+      -0.25,
+      1.7,
+      3.2,
+      5.3,
+      7.1,
+      8.9,
+      10.4,
+      12.2
+     ],
+     "tolerance": 0.09
+    }
+   ],
+   "include": [
+    "nozzleL_turbine",
+    "nozzleR_turbine",
+    "canopy_fixed_m",
+    "canopy_fixed_p"
+   ]
+  },
+  {
+   "name": "canopy",
+   "sources": [
+    "canopy"
+   ],
+   "prefixes": [
+    "canopy"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      5.7,
+      6.7,
+      7.7,
+      8.23
+     ],
+     "tolerance": 0.065
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      5.7,
+      6.7,
+      7.7,
+      8.23
+     ],
+     "tolerance": 0.065
+    }
+   ],
+   "exclude": [
+    "canopy_fixed_m",
+    "canopy_fixed_p"
+   ]
+  },
+  {
+   "name": "brake",
+   "sources": [
+    "brake"
+   ],
+   "prefixes": [
+    "brake"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      1.2,
+      2.35,
+      3.12
+     ],
+     "tolerance": 0.065
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      1.2,
+      2.35,
+      3.12
+     ],
+     "tolerance": 0.065
+    }
+   ]
+  },
+  {
+   "name": "front",
+   "sources": [
+    "front"
+   ],
+   "prefixes": [
+    "gear",
+    "gearC",
+    "wheelC"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      5.75,
+      7.17
+     ],
+     "tolerance": 0.065
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      5.75,
+      7.17
+     ],
+     "tolerance": 0.065
+    }
+   ]
+  },
+  {
+   "name": "wingL",
+   "sources": [
+    "wingL"
+   ],
+   "prefixes": [
+    "wingL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      2.78,
+      4.24,
+      5.96,
+      7.1
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      2.78,
+      4.24,
+      5.96,
+      7.1
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "slatL",
+   "sources": [
+    "slatL"
+   ],
+   "prefixes": [
+    "slatL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      2.45,
+      4.27,
+      6.23
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      2.45,
+      4.27,
+      6.23
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "flapL",
+   "sources": [
+    "flapL"
+   ],
+   "prefixes": [
+    "flapL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      2.65,
+      4.14,
+      5.2
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      2.65,
+      4.14,
+      5.2
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "elevL",
+   "sources": [
+    "elevL"
+   ],
+   "prefixes": [
+    "elevatorL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      2.65,
+      3.71,
+      4.64
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      2.65,
+      3.71,
+      4.64
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "rudderL",
+   "sources": [
+    "rudderL"
+   ],
+   "prefixes": [
+    "rudderL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      0.72,
+      1.55,
+      2.32
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      0.72,
+      1.55,
+      2.32
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "jetL",
+   "sources": [
+    "jetL"
+   ],
+   "prefixes": [
+    "nozzleL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -6.53,
+      -6.21
+     ],
+     "tolerance": 0.04
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -6.53,
+      -6.21
+     ],
+     "tolerance": 0.04
+    }
+   ],
+   "exclude": [
+    "nozzleL_turbine"
+   ]
+  },
+  {
+   "name": "gearL",
+   "sources": [
+    "gearL"
+   ],
+   "prefixes": [
+    "gearL",
+    "wheelL"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -0.75,
+      1.43
+     ],
+     "tolerance": 0.07
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -0.75,
+      1.43
+     ],
+     "tolerance": 0.07
+    }
+   ]
+  },
+  {
+   "name": "tipL",
+   "sources": [
+    "tipL"
+   ],
+   "prefixes": [
+    "tipL",
+    "outerL"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -3.04,
+      -1.84,
+      -0.64
+     ],
+     "tolerance": 0.04
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -3.04,
+      -1.84,
+      -0.64
+     ],
+     "tolerance": 0.04
+    }
+   ]
+  },
+  {
+   "name": "loadL",
+   "sources": [
+    "loadL"
+   ],
+   "prefixes": [
+    "innerL",
+    "railL"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -1.56,
+      -0.28,
+      1.09
+     ],
+     "tolerance": 0.04
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -1.56,
+      -0.28,
+      1.09
+     ],
+     "tolerance": 0.04
+    }
+   ]
+  },
+  {
+   "name": "wingR",
+   "sources": [
+    "wingR"
+   ],
+   "prefixes": [
+    "wingR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -2.78,
+      -4.24,
+      -5.96,
+      -7.1
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      -2.78,
+      -4.24,
+      -5.96,
+      -7.1
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "slatR",
+   "sources": [
+    "slatR"
+   ],
+   "prefixes": [
+    "slatR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -2.45,
+      -4.27,
+      -6.23
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      -2.45,
+      -4.27,
+      -6.23
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "flapR",
+   "sources": [
+    "flapR"
+   ],
+   "prefixes": [
+    "flapR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -2.65,
+      -4.14,
+      -5.2
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      -2.65,
+      -4.14,
+      -5.2
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "elevR",
+   "sources": [
+    "elevR"
+   ],
+   "prefixes": [
+    "elevatorR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -2.65,
+      -3.71,
+      -4.64
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      -2.65,
+      -3.71,
+      -4.64
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "rudderR",
+   "sources": [
+    "rudderR"
+   ],
+   "prefixes": [
+    "rudderR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      0.72,
+      1.55,
+      2.32
+     ],
+     "tolerance": 0.045
+    },
+    {
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      0.72,
+      1.55,
+      2.32
+     ],
+     "tolerance": 0.045
+    }
+   ]
+  },
+  {
+   "name": "jetR",
+   "sources": [
+    "jetR"
+   ],
+   "prefixes": [
+    "nozzleR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -6.53,
+      -6.21
+     ],
+     "tolerance": 0.04
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -6.53,
+      -6.21
+     ],
+     "tolerance": 0.04
+    }
+   ],
+   "exclude": [
+    "nozzleR_turbine"
+   ]
+  },
+  {
+   "name": "gearR",
+   "sources": [
+    "gearR"
+   ],
+   "prefixes": [
+    "gearR",
+    "wheelR"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -0.75,
+      1.43
+     ],
+     "tolerance": 0.07
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -0.75,
+      1.43
+     ],
+     "tolerance": 0.07
+    }
+   ]
+  },
+  {
+   "name": "tipR",
+   "sources": [
+    "tipR"
+   ],
+   "prefixes": [
+    "tipR",
+    "outerR"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -3.04,
+      -1.84,
+      -0.64
+     ],
+     "tolerance": 0.04
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -3.04,
+      -1.84,
+      -0.64
+     ],
+     "tolerance": 0.04
+    }
+   ]
+  },
+  {
+   "name": "loadR",
+   "sources": [
+    "loadR"
+   ],
+   "prefixes": [
+    "innerR",
+    "railR"
+   ],
+   "primary": false,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -1.56,
+      -0.28,
+      1.09
+     ],
+     "tolerance": 0.04
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -1.56,
+      -0.28,
+      1.09
+     ],
+     "tolerance": 0.04
+    }
+   ]
+  }
+ ],
+ "layers": {
+  "body": "fixed",
+  "nose": "fixed",
+  "brake": "brake",
+  "canopy": "canopy",
+  "tailbody": "fixed",
+  "engineL": "fixed",
+  "engineR": "fixed",
+  "intakeL": "fixed",
+  "intakeR": "fixed",
+  "nozzleL": "fixed",
+  "nozzleR": "fixed",
+  "finL": "fixed",
+  "finR": "fixed",
+  "rudderL": "rudderL",
+  "rudderR": "rudderR",
+  "ventralL": "fixed",
+  "ventralR": "fixed",
+  "gear": "gear",
+  "gearL": "gearL",
+  "gearR": "gearR",
+  "gearC": "gearC",
+  "wheelL": "wheelL",
+  "wheelR": "wheelR",
+  "wheelC": "wheelC",
+  "wingL": "fixed",
+  "slatL": "slatL",
+  "flapL": "flapL",
+  "elevatorL": "elevatorL",
+  "tipL": "fixed",
+  "innerL": "innerL",
+  "outerL": "outerL",
+  "railL": "fixed",
+  "wingR": "fixed",
+  "slatR": "slatR",
+  "flapR": "flapR",
+  "elevatorR": "elevatorR",
+  "tipR": "fixed",
+  "innerR": "innerR",
+  "outerR": "outerR",
+  "railR": "fixed"
+ },
+ "join": [
+  [
+   "innerL_load",
+   "railL_0"
+  ],
+  [
+   "railL_0",
+   "wingL_middle"
+  ],
+  [
+   "outerL_load",
+   "tipL_0"
+  ],
+  [
+   "tipL_0",
+   "wingL_tip"
+  ],
+  [
+   "finL_lower",
+   "rudderL_blade"
+  ],
+  [
+   "slatL_inner",
+   "wingL_root"
+  ],
+  [
+   "flapL_body",
+   "wingL_root"
+  ],
+  [
+   "gearL_cover",
+   "gearL_door"
+  ],
+  [
+   "innerR_load",
+   "railR_0"
+  ],
+  [
+   "railR_0",
+   "wingR_middle"
+  ],
+  [
+   "outerR_load",
+   "tipR_0"
+  ],
+  [
+   "tipR_0",
+   "wingR_tip"
+  ],
+  [
+   "finR_lower",
+   "rudderR_blade"
+  ],
+  [
+   "slatR_inner",
+   "wingR_root"
+  ],
+  [
+   "flapR_body",
+   "wingR_root"
+  ],
+  [
+   "gearR_cover",
+   "gearR_door"
+  ]
+ ],
+ "clear": [
+  [
+   "innerL_load",
+   "wingL_middle"
+  ],
+  [
+   "outerL_load",
+   "wingL_tip"
+  ],
+  [
+   "innerR_load",
+   "wingR_middle"
+  ],
+  [
+   "outerR_load",
+   "wingR_tip"
+  ]
+ ],
+ "independent": [],
+ "probes": [
+  {
+   "name": "intakeL0",
+   "from": [
+    1.2,
+    -0.82,
+    5
+   ],
+   "to": [
+    1.2,
+    -0.82,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "intakeL1",
+   "from": [
+    1.4,
+    -0.82,
+    5
+   ],
+   "to": [
+    1.4,
+    -0.82,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "jetL0",
+   "from": [
+    1.2,
+    -0.51,
+    -8
+   ],
+   "to": [
+    1.2,
+    -0.51,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "jetL1",
+   "from": [
+    1.4,
+    -0.51,
+    -8
+   ],
+   "to": [
+    1.4,
+    -0.51,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "intakeR0",
+   "from": [
+    -1.2,
+    -0.82,
+    5
+   ],
+   "to": [
+    -1.2,
+    -0.82,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "intakeR1",
+   "from": [
+    -1.4,
+    -0.82,
+    5
+   ],
+   "to": [
+    -1.4,
+    -0.82,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "jetR0",
+   "from": [
+    -1.2,
+    -0.51,
+    -8
+   ],
+   "to": [
+    -1.2,
+    -0.51,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  },
+  {
+   "name": "jetR1",
+   "from": [
+    -1.4,
+    -0.51,
+    -8
+   ],
+   "to": [
+    -1.4,
+    -0.51,
+    -3
+   ],
+   "radius": 0.05,
+   "tolerance": 0.12
+  }
+ ],
+ "seams": [
+  {
+   "a": [
+    "engineL_casing0",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing1",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineL_casing1",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing2",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineL_casing2",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing3",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineL_casing3",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing0",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring0",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring1",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring1",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring2",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring2",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring3",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring3",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring0",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing0",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing1",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing1",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing2",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing2",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing3",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing3",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing0",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring0",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring1",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring1",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring2",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring2",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring3",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring3",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring0",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  }
+ ],
+ "layer_overrides": {
+  "canopy_fixed_p": "fixed",
+  "canopy_fixed_m": "fixed"
+ },
+ "sweeps": [
+  {
+   "name": "L_crown",
+   "origin": [
+    0.32,
+    2.3,
+    -4.97
+   ],
+   "along": [
+    0,
+    0,
+    3.7699999999999996
+   ],
+   "across": [
+    1.6199999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    378,
+    163
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "L_shoulder",
+   "origin": [
+    0.04,
+    2.3,
+    -1.31
+   ],
+   "along": [
+    0,
+    0,
+    4.1
+   ],
+   "across": [
+    1.23,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    411,
+    124
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "L_canopy",
+   "origin": [
+    0.04,
+    2.3,
+    2.72
+   ],
+   "along": [
+    0,
+    0,
+    2.4
+   ],
+   "across": [
+    1.19,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    241,
+    120
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "L_blend",
+   "origin": [
+    0.56,
+    2.3,
+    0.44
+   ],
+   "along": [
+    0,
+    0,
+    4.68
+   ],
+   "across": [
+    0.6799999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    469,
+    69
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5,
+   "bend_deg": 15
+  },
+  {
+   "name": "R_crown",
+   "origin": [
+    -0.32,
+    2.3,
+    -4.97
+   ],
+   "along": [
+    0,
+    0,
+    3.7699999999999996
+   ],
+   "across": [
+    -1.6199999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    378,
+    163
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "R_shoulder",
+   "origin": [
+    -0.04,
+    2.3,
+    -1.31
+   ],
+   "along": [
+    0,
+    0,
+    4.1
+   ],
+   "across": [
+    -1.23,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    411,
+    124
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "R_canopy",
+   "origin": [
+    -0.04,
+    2.3,
+    2.72
+   ],
+   "along": [
+    0,
+    0,
+    2.4
+   ],
+   "across": [
+    -1.19,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    241,
+    120
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "R_blend",
+   "origin": [
+    -0.56,
+    2.3,
+    0.44
+   ],
+   "along": [
+    0,
+    0,
+    4.68
+   ],
+   "across": [
+    -0.6799999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    469,
+    69
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5,
+   "bend_deg": 15
+  }
+ ]
+}

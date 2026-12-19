@@ -130,6 +130,12 @@ def iterate(p,src,out,budget):
     if load(p/'input/input.json')['hash']!=cfg['obj_hash']:raise ValueError('measure a new authoring plan for this source')
     if not cfg.get('probes'):raise ValueError('register source aperture or feature probes')
     manifest={str(f):digest(f) for f in [p/'input/mesh.npz',src/'layout.json',*[src/(s+'.py') for s in cfg['modules']]]}
+    if cfg.get('detail_checks') or cfg.get('workflow')==6:
+        inv = p/'inventory'
+        index = load(inv/'inventory.json')
+        if index['mapping']!=digest(inv/'faces.npz') or index['source']!=digest(p/'input/mesh.npz'):
+            raise ValueError('Stale detail inventory')
+        manifest.update({str(x):digest(x) for x in (inv/'inventory.json',inv/'faces.npz')})
     manifest.update({str(x):digest(x) for x in Path(__file__).parent.rglob('*.py')})
     report=dict(inputs=manifest,steps=[],status='incomplete');steps=report['steps']
     data,labels,groups=author(p,src,cfg)
@@ -152,14 +158,57 @@ def iterate(p,src,out,budget):
         steps.append(dict(stage='merge',removed=removed));log(out,report)
     if len(panels)!=1:raise ValueError('unmatched surface topology, inspect raw segmentation')
     a=panels[0]
-    try:roof=roof_target(proposal,a,ref)
-    except ValueError as e:
-        if str(e)!='no centered cover' or cfg.get('cover_required',True):raise
+    integral=cfg.get('integral_cap')
+    if integral is not None:
+        if cfg.get('cover_required',True) or not cfg.get('continuous_strips') or not cfg.get('feature_strips'):
+            raise ValueError('integral cap needs measured continuous and feature strips, no add-on plate')
         roof=None
+    else:
+        try:roof=roof_target(proposal,a,ref)
+        except ValueError as e:
+            if str(e)!='no centered cover' or cfg.get('cover_required',True):raise
+            roof=None
+    from detail_review import check as detail_check, shell_checks
+    def details(g, state):
+        if cfg.get('detail_checks') or cfg.get('workflow')==6:
+            with np.load(p/'inventory/faces.npz') as mapping:
+                result = detail_check(srcmesh,g,mapping,cfg,'formation')
+            state['details'] = result
+            state['issues'].extend(result['issues'])
+        state['interior'] = shell_checks(srcmesh,g,cfg.get('interior_paths',[]),'formation',p)
+        state['issues'].extend('interior:'+k for k,v in state['interior'].items() if v['failed'])
     initial=state(a,proposal,ref,roof)
+    details(proposal,initial)
     initial['radial']=bottom(a,proposal,ref)
     initial['probes']=probes(srcmesh,tr.util.concatenate(list(proposal.values())),cfg['probes'])
+    initial['issues'].extend(v['name'] for v in initial['probes'] if v['failed'])
+    from join_check import gate,relief_gate,crown_gate
+    from wall_check import wall_gate
+    from arcfit import datum_gate
+    datum=cfg.get("lower_datum")
+    datum_gate(a,datum,initial)
+    from support_check import support_gate, cap_region
+    pad_cfg = cfg.get("support_band")
+    pad = dict(pad_cfg) if pad_cfg is not None else None
+    pad_ref = raw_mesh(p,pad.pop("groups")) if pad is not None else None
+    support_gate(proposal,pad_ref,pad,initial)
+    walls=list(cfg.get('wall_regions', []))
+    if "cap_sweep" in cfg:
+        walls.append(cap_region(a,**cfg["cap_sweep"]))
+    strips=cfg.get('continuous_strips', [])
+    features=cfg.get('feature_strips', [])
+    crown_gate(proposal,a,integral,initial)
+    wall_gate(proposal,walls,initial)
+    gate(proposal,strips,initial)
+    relief_gate(proposal,srcmesh,features,initial)
     def check_region(arc,g,m):
+        details(g,m)
+        support_gate(g,pad_ref,pad,m)
+        datum_gate(arc,datum,m)
+        crown_gate(g,arc,integral,m)
+        wall_gate(g,walls,m)
+        gate(g,strips,m)
+        relief_gate(g,srcmesh,features,m)
         m['radial']=bottom(arc,g,ref,a)
         for last,t in zip(initial['radial'],m['radial']):
             if t['missing'] or t['p95']>last['p95']+.005*a.size or t['mean']>last['mean']+.002*a.size:m['issues'].append(t['region'])
@@ -170,23 +219,38 @@ def iterate(p,src,out,budget):
     opts=[]
     order=np.arange(len(a.order))%2
     variants=[(q,l,w) for l,w in ((.6,7.),(.6,7.),(.35,1.),(1.,1.)) for q in (1-order,order,a.order)]
+    # If dense lower profiles reject standard proposals, retry at the
+    # same game scale. Keep all original readback and source gates.
+    retry_datum = "datum" in initial["issues"]
+    if retry_datum:
+        variants.insert(0,(a.order,0.,0.))
+    standard=len(variants)
+    variants.extend((q,.7,7.) for q in (order,1-order))
     seen=set()
     if not initial['issues'] and not removed:opts.append((0,'base',data))
     for index,(o,level,anchor) in enumerate(variants):
-        tag=(tuple(o),level,index<3)
+        rim_weight=0.
+        if index>=standard:
+            if opts or not any('lower' in r.get('after',{}).get('issues',[]) for r in steps):break
+            rim_weight=20.
+        tag=(tuple(o),level,index<3,rim_weight)
         if tag in seen:continue
         seen.add(tag)
         if len(opts)>1 or (opts and opts[0][1]=='base'):break
         name='pass'+str(index+1)
-        trial=dict(stage=name,order=o,level=level,anchor=anchor)
+        trial=dict(stage=name,order=o,level=level,anchor=anchor,rim_weight=rim_weight)
         steps.append(trial)
         try:
-            sched=[(o,32,2.3),(o,28,3.5)]
+            sched=[(o,32,2.3),(o,30,4.) if rim_weight else (o,28,3.5)]
 
             if removed:sched.insert(0,(o,22,1.))
-            specs,trace=fit(data,labels,a,roof,sched,level,ref,anchor)
+            if retry_datum and index==0:
+                specs=a.fit_datum(datum["height"], tolerance=datum["max_error"]/a.size/8)
+                trace=[dict(method="lower_datum")]
+            else:
+                specs,trace=fit(data,labels,a,roof,sched,level,ref,anchor,rim_weight)
             trial['trace']=trace
-            if index<3:
+            if index<3 and not (retry_datum and index==0):
                 # Try a second correction but shorten it if the rim, shoulder or seam regresses.
                 mid=copy.deepcopy(data)
                 for k,sp in specs.items():mid['records'][k]=entry(sp,'coons',[k])
@@ -234,6 +298,10 @@ def iterate(p,src,out,budget):
             if trial['after']['issues']:raise ValueError('roundtrip')
             v=score(srcmesh,ref,[tr.util.concatenate(list(m.values())) for m in [base,actual]],'formation',156,4)
             trial['visible']=v['summary']
+            trial['direction_losses']=[dict(eye=row['eye'],before=row['iou'][0],after=row['iou'][1])
+                                       for row in v['views'] if row['iou'][1]<row['iou'][0]]
+            if trial['direction_losses'] and cfg.get('workflow')==6:
+                raise ValueError('source silhouette regressed in a sampled direction')
             x,y=v['summary']
             trial['regression']=assess(x,y,a.size)
             if trial['regression']['failed']:raise ValueError('source loss')
@@ -253,10 +321,12 @@ def iterate(p,src,out,budget):
     if 'running_gear' in cfg:
         from scipy.spatial.distance import cdist
         tracks=[k for k in labels if labels[k]['role']=='track']
-        if len(tracks)!=8:raise ValueError('need two independent four-piece belts')
+        belts=len(groups['track'])
+        expected={f'track_{i}_{part}{j}' for i in range(belts) for part in ('straight','end') for j in (0,1)}
+        if set(tracks)!=expected:raise ValueError('need four independent skins per measured belt')
         nodes=[np.array(chosen['records'][k]['spec']['nodes']) for k in tracks]
         distance=min(cdist(i,j).min() for i,j in itertools.combinations(nodes,2))
-        report['track']={'count':len(tracks),'min_corner_distance':distance}
+        report['track']={'belts':belts,'count':len(tracks),'min_corner_distance':distance}
         if distance<.0065:raise ValueError('belt connection points')
     if end['detached'] or final['issues']:raise ValueError('final contact or profile')
     if any(digest(Path(k))!=v for k,v in manifest.items()):raise ValueError('changed input')

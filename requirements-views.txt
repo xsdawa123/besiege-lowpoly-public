@@ -1,0 +1,2 @@
+moderngl>=5.12,<6
+opencv-python-headless>=4.10,<5

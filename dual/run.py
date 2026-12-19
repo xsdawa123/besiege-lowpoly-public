@@ -50,7 +50,7 @@ def run(z,t):
  log(d.name+' 完成，详见 report.json')
 if __name__=='__main__':
  import argparse
- p=argparse.ArgumentParser();p.add_argument('--resume');p.add_argument('--h',default='E:/动画关键帧/人物素材测试/HSTV-L.zip');p.add_argument('--t',default='E:/动画关键帧/人物素材测试/10_式_战_车.zip');args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--resume');p.add_argument('--h',default='D:/Models/HSTV-L.zip');p.add_argument('--t',default='D:/Models/10_式_战_车.zip');args=p.parse_args()
  d=P('work')/(args.resume or 'run'+datetime.datetime.now().strftime('%Y%m%d_%H%M%S'))
  assert d.name.startswith('run') and d.resolve().parent==P('work').resolve()
  d.mkdir(parents=True,exist_ok=bool(args.resume))

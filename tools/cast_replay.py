@@ -64,11 +64,11 @@ def prepare(root):
     roof=start,end,x0,x1,coeff
     return data,labels,geo,rows,a,removed,ref,roof,initial
 
-def fit(data,labels,a,roof,schedule,level=1.,source=None,anchor=1.):
+def fit(data,labels,a,roof,schedule,level=1.,source=None,anchor=1.,rim_weight=0.):
     state=copy.deepcopy(data)
     results=[]
     for order,iterations,weight in schedule:
-        S=a.optimize(order,iterations,weight,roof,level,source,anchor)
+        S=a.optimize(order,iterations,weight,roof,level,source,anchor,rim_weight)
         for k,sp in S.items():state['records'][k]=entry(sp,'coons',[k])
         a=new_arc(state,labels)[0]
         results.append(metrics(a.actual(),a.order))

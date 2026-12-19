@@ -72,7 +72,7 @@ def main():
  mark('07 自动检查通过。仍需查看 front.png、overview.png 的接缝与开口。')
  return 0
 if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('--zip',default='E:/动画关键帧/人物素材测试/10_式_战_车.zip');ap.add_argument('--resume');args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--zip',default='D:/Models/10_式_战_车.zip');ap.add_argument('--resume');args=ap.parse_args()
  d=Path('work')/(args.resume or datetime.datetime.now().strftime('run_%Y%m%d_%H%M%S_%f'))
  if d.resolve().parent!=(ROOT/'work').resolve() or not d.name.startswith('run_'):raise ValueError(d)
  d.mkdir(parents=True,exist_ok=bool(args.resume))

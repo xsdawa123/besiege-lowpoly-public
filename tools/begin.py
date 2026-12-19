@@ -8,9 +8,11 @@ def run(file,*args):
  subprocess.run([sys.executable,str(tools/file),*map(str,args)],check=True)
 def main():
  parser=argparse.ArgumentParser()
- parser.add_argument('action',choices=['start','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','iterate'])
+ parser.add_argument('action',choices=['start','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','iterate','draft','audit'])
  parser.add_argument('project',type=Path)
- parser.add_argument('--zip',type=Path)
+ parser.add_argument('--zip','--source',dest='zip',type=Path)
+ parser.add_argument('--baseline',type=Path,help='Frozen draft folder for per-direction audit')
+ parser.add_argument('--save',type=Path,help='Replay an actual BSG against its approved draft and source')
  parser.add_argument('--model',type=Path)
  parser.add_argument('--records',type=Path)
  parser.add_argument('--pixels',type=int,default=144)
@@ -23,6 +25,18 @@ def main():
  a=parser.parse_args();p=a.project
  if Path(a.report).name!=a.report or a.report in ['.','..','source','input','inventory','']:parser.error('Use a fresh candidate folder name')
  src=p/'input/mesh.npz';inv=p/'inventory';plan=p/'plan.json'
+ if (a.baseline or a.save) and a.action!='audit':parser.error('--baseline and --save require audit')
+ if a.save and a.baseline:parser.error('Compare revisions and save drift in separate reports')
+ if a.action in ('draft','audit'):
+  if not a.records:parser.error('Pass --records trusted_seed (draft) or protocol.json (audit)')
+  from visual import draft,audit
+  if a.action=='draft':
+   draft(p,a.records,p/a.report)
+  else:
+   if not a.model or a.model.name!='all.glb':parser.error('Supply --model folder/all.glb with matching controls')
+   result=audit(p,a.model.parent,a.records,p/a.report,a.budget,a.pixels,a.seed,a.reference,a.baseline,a.save)
+   if result['flags']:sys.exit(2)
+  return
  if a.action=='iterate':
   if not a.records or a.reference or a.model:parser.error('Supply --records measured_seed only')
   if a.zip:
@@ -51,9 +65,25 @@ def main():
   if any((p/n).exists() for n in ['inventory','input','plan.json']):parser.error('Use a fresh project')
   run('ingest.py',a.zip,p/'input')
   run('parts.py','scan',src,inv)
+  inventory=read(inv/'inventory.json')
+  inventory['workflow']=6
+  write(inv/'inventory.json',inventory)
   info=read(p/'input/input.json')
   draft=[dict(name=name,select={'group':[i]}) for i,name in enumerate(info['groups'])]
   write(p/'draft.json',draft)
+  # Keep the lightweight ingest path usable on machines without the ray backend.
+  try:
+   from feature_scan import scan as reference_scan
+   from optics import raw_mesh
+   from parts import digest as mesh_digest
+   ref=reference_scan(raw_mesh(p),pixels=max(240,a.pixels),key=a.seed)
+   ref.update(source=mesh_digest(src),model=None)
+   write(p/'features-source.json',ref)
+   print('Inspect features-source.json before allocating the part budget.')
+  except ModuleNotFoundError as error:
+   if not (error.name or '').startswith('embreex'):raise
+   print('Reference depth scan pending. Install the ray backend and run feature_scan.py.')
+  print('Review inventory/details.json by material and connected piece, including short branches and small islands.')
   print('Inspect islands, patches, hidden details and interfaces. Create plan.json before observe. Define critical cross-part regions in interfaces.json and part layers in layers.json before compare. Use inspect for adaptive camera shots.')
   return
  def review(action,model=None):

@@ -1,4 +1,4 @@
-"""Four independent skins per side. Canonical Y up, Z front. Only visual geometry."""
+"""Four independent skins per measured belt. Canonical Y up, Z front. Only visual geometry."""
 from pathlib import Path
 import numpy as np
 from hybridfit.codec import Spec,prism,controls,load
@@ -13,6 +13,9 @@ def wheels(p,gr,f,body_half=None):
     def bounds(i):
         v=raw['v'][raw['f'][offset[i]:offset[i+1]]].reshape(-1,3)
         return v.min(0),v.max(0)
+    if not gr['track'] or len(set(gr['track']))!=len(gr['track']):
+        raise ValueError('one distinct source group per belt')
+    assigned=[]
     out={}
     for j,i in enumerate(gr['track']):
         a,b=bounds(i);X=(a[0]+b[0])/2;W=b[0]-a[0]
@@ -20,6 +23,7 @@ def wheels(p,gr,f,body_half=None):
         for k in gr['wheel']:
             u,v=bounds(k)
             if abs((u[0]+v[0])/2-X)>W*.6:continue
+            assigned.append(k)
             c=(u+v)/2;r=np.mean((v-u)[1:])*.5
             row.append([*c[1:],r,u[0],v[0]])
         row=np.array(sorted(row,key=lambda x:x[1]))
@@ -27,7 +31,11 @@ def wheels(p,gr,f,body_half=None):
         ground=row[row[:,0]-row[:,2]<a[1]+.17*(b[1]-a[1])]
         if len(ground)<2:raise ValueError('road row')
         t=np.clip(np.median(ground[:,0]-ground[:,2])-a[1],W*.068,W*.13)
-        lo=a[1]+t*.68;hi=min(b[1]-t*.5,np.median((row[:,0]+row[:,2])[row[:,0]>np.quantile(row[:,0],.6)])+t*.19)
+        lo=a[1]+t*.68
+        upper=row[row[:,0]>np.quantile(row[:,0],.6)]
+        if not len(upper):
+            upper=row
+        hi=min(b[1]-t*.5,np.median(upper[:,0]+upper[:,2])+t*.19)
         side=np.sign(X)
         # Only extend the hidden inner face of end wheels and upper rollers.
         for l,(y,z,r,x1,x2) in enumerate(row):
@@ -58,5 +66,5 @@ def wheels(p,gr,f,body_half=None):
             pts=np.array([[u,*c],[v,*c],[v,*d],[u,*d]])*f
             mids=(pts+np.roll(pts,-1,0))/2;mids[[1,3],1:]=np.array(e)*f
             out[f'track_{j}_end{h}']=Spec(pts,mids,pos=pts[0],scale=[t*f/20]*3,thickness=10.),'coons'
-    if len(gr['track'])!=2 or len(gr['wheel'])!=sum(k.startswith('wheel_') for k in out):raise ValueError('running gear assignment')
+    if len(set(assigned))!=len(assigned) or sorted(gr['wheel'])!=sorted(assigned):raise ValueError('running gear assignment')
     return out

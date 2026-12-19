@@ -1,0 +1,1066 @@
+{
+ "obj_hash": "4b8fcd0ab051d3c98117bfa932c18d7baefbbb4c925e7f84ee0d1e762571d297",
+ "regions": [
+  {
+   "name": "central",
+   "sources": [
+    "central"
+   ],
+   "prefixes": [
+    "body",
+    "nose",
+    "brake",
+    "canopy",
+    "tailbody",
+    "engineL",
+    "engineR",
+    "intakeL",
+    "intakeR",
+    "nozzleL",
+    "nozzleR",
+    "finL",
+    "finR",
+    "rudderL",
+    "rudderR",
+    "ventralL",
+    "ventralR",
+    "gear",
+    "gearL",
+    "gearR",
+    "gearC",
+    "wheelL",
+    "wheelR",
+    "wheelC"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      10,
+      10.8,
+      11.6,
+      12.4
+     ],
+     "tolerance": 0.085
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      10,
+      10.8,
+      11.6,
+      12.4
+     ],
+     "tolerance": 0.095
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      5.35,
+      6.1,
+      7.7,
+      8.15
+     ],
+     "tolerance": 0.13
+    },
+    {
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "cross": [
+      1,
+      0,
+      0
+     ],
+     "stations": [
+      -6.33,
+      -5.91
+     ],
+     "tolerance": 0.13
+    }
+   ]
+  },
+  {
+   "name": "wingL",
+   "sources": [
+    "wingL"
+   ],
+   "prefixes": [
+    "wingL",
+    "slatL",
+    "flapL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      2.8,
+      3.6,
+      4.8,
+      5.9,
+      6.4,
+      7.05
+     ],
+     "tolerance": 0.1
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      3.1,
+      4.9,
+      6.2
+     ],
+     "tolerance": 0.085
+    }
+   ]
+  },
+  {
+   "name": "elevatorL",
+   "sources": [
+    "elevatorL"
+   ],
+   "prefixes": [
+    "elevatorL"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      2.6,
+      3.7,
+      4.3
+     ],
+     "tolerance": 0.115
+    }
+   ]
+  },
+  {
+   "name": "storesL",
+   "sources": [
+    "storesL"
+   ],
+   "prefixes": [
+    "tipL",
+    "innerL",
+    "outerL",
+    "railL"
+   ],
+   "primary": false,
+   "sections": []
+  },
+  {
+   "name": "wingR",
+   "sources": [
+    "wingR"
+   ],
+   "prefixes": [
+    "wingR",
+    "slatR",
+    "flapR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      -2.8,
+      -3.6,
+      -4.8,
+      -5.9,
+      -6.4,
+      -7.05
+     ],
+     "tolerance": 0.1
+    },
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      1,
+      0
+     ],
+     "stations": [
+      -3.1,
+      -4.9,
+      -6.2
+     ],
+     "tolerance": 0.085
+    }
+   ]
+  },
+  {
+   "name": "elevatorR",
+   "sources": [
+    "elevatorR"
+   ],
+   "prefixes": [
+    "elevatorR"
+   ],
+   "primary": true,
+   "sections": [
+    {
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "cross": [
+      0,
+      0,
+      1
+     ],
+     "stations": [
+      -2.6,
+      -3.7,
+      -4.3
+     ],
+     "tolerance": 0.115
+    }
+   ]
+  },
+  {
+   "name": "storesR",
+   "sources": [
+    "storesR"
+   ],
+   "prefixes": [
+    "tipR",
+    "innerR",
+    "outerR",
+    "railR"
+   ],
+   "primary": false,
+   "sections": []
+  }
+ ],
+ "layers": {
+  "body": "fixed",
+  "nose": "fixed",
+  "brake": "brake",
+  "canopy": "canopy",
+  "tailbody": "fixed",
+  "engineL": "fixed",
+  "engineR": "fixed",
+  "intakeL": "fixed",
+  "intakeR": "fixed",
+  "nozzleL": "fixed",
+  "nozzleR": "fixed",
+  "finL": "fixed",
+  "finR": "fixed",
+  "rudderL": "rudderL",
+  "rudderR": "rudderR",
+  "ventralL": "fixed",
+  "ventralR": "fixed",
+  "gear": "gear",
+  "gearL": "gearL",
+  "gearR": "gearR",
+  "gearC": "gearC",
+  "wheelL": "wheelL",
+  "wheelR": "wheelR",
+  "wheelC": "wheelC",
+  "wingL": "fixed",
+  "slatL": "slatL",
+  "flapL": "flapL",
+  "elevatorL": "elevatorL",
+  "tipL": "fixed",
+  "innerL": "innerL",
+  "outerL": "outerL",
+  "railL": "fixed",
+  "wingR": "fixed",
+  "slatR": "slatR",
+  "flapR": "flapR",
+  "elevatorR": "elevatorR",
+  "tipR": "fixed",
+  "innerR": "innerR",
+  "outerR": "outerR",
+  "railR": "fixed"
+ },
+ "probes": [
+  {
+   "name": "intakeL",
+   "from": [
+    1.01,
+    -0.79,
+    3.7
+   ],
+   "to": [
+    1.2,
+    -0.65,
+    -2.2
+   ],
+   "radius": 0.235,
+   "tolerance": 0.2
+  },
+  {
+   "name": "exitL",
+   "from": [
+    1.2,
+    -0.5,
+    -6.79
+   ],
+   "to": [
+    1.21,
+    -0.545,
+    -4.52
+   ],
+   "radius": 0.36,
+   "tolerance": 0.23
+  },
+  {
+   "name": "intakeR",
+   "from": [
+    -1.01,
+    -0.79,
+    3.7
+   ],
+   "to": [
+    -1.2,
+    -0.65,
+    -2.2
+   ],
+   "radius": 0.235,
+   "tolerance": 0.2
+  },
+  {
+   "name": "exitR",
+   "from": [
+    -1.2,
+    -0.5,
+    -6.79
+   ],
+   "to": [
+    -1.21,
+    -0.545,
+    -4.52
+   ],
+   "radius": 0.36,
+   "tolerance": 0.23
+  }
+ ],
+ "layer_overrides": {
+  "canopy_fixed_p": "fixed",
+  "canopy_fixed_m": "fixed"
+ },
+ "join": [
+  [
+   "innerL_load",
+   "railL_0"
+  ],
+  [
+   "railL_0",
+   "wingL_middle"
+  ],
+  [
+   "outerL_load",
+   "tipL_0"
+  ],
+  [
+   "tipL_0",
+   "wingL_tip"
+  ],
+  [
+   "finL_lower",
+   "rudderL_blade"
+  ],
+  [
+   "slatL_inner",
+   "wingL_root"
+  ],
+  [
+   "flapL_body",
+   "wingL_root"
+  ],
+  [
+   "gearL_cover",
+   "gearL_door"
+  ],
+  [
+   "innerR_load",
+   "railR_0"
+  ],
+  [
+   "railR_0",
+   "wingR_middle"
+  ],
+  [
+   "outerR_load",
+   "tipR_0"
+  ],
+  [
+   "tipR_0",
+   "wingR_tip"
+  ],
+  [
+   "finR_lower",
+   "rudderR_blade"
+  ],
+  [
+   "slatR_inner",
+   "wingR_root"
+  ],
+  [
+   "flapR_body",
+   "wingR_root"
+  ],
+  [
+   "gearR_cover",
+   "gearR_door"
+  ]
+ ],
+ "clear": [
+  [
+   "innerL_load",
+   "wingL_middle"
+  ],
+  [
+   "outerL_load",
+   "wingL_tip"
+  ],
+  [
+   "innerR_load",
+   "wingR_middle"
+  ],
+  [
+   "outerR_load",
+   "wingR_tip"
+  ]
+ ],
+ "seams": [
+  {
+   "a": [
+    "engineL_casing0",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing1",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineL_casing1",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing2",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineL_casing2",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing3",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineL_casing3",
+    1,
+    1
+   ],
+   "b": [
+    "engineL_casing0",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring0",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring1",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring1",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring2",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring2",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring3",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleL_ring3",
+    1,
+    1
+   ],
+   "b": [
+    "nozzleL_ring0",
+    3,
+    1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing0",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing1",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing1",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing2",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing2",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing3",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "engineR_casing3",
+    1,
+    -1
+   ],
+   "b": [
+    "engineR_casing0",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring0",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring1",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring1",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring2",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring2",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring3",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "nozzleR_ring3",
+    1,
+    -1
+   ],
+   "b": [
+    "nozzleR_ring0",
+    3,
+    -1
+   ],
+   "tolerance": 0.012
+  },
+  {
+   "a": [
+    "body_turtledeck_p",
+    1,
+    1
+   ],
+   "b": [
+    "body_hump_p",
+    3,
+    1
+   ],
+   "tolerance": 0.005
+  },
+  {
+   "a": [
+    "canopy_crown_p",
+    1,
+    1
+   ],
+   "b": [
+    "canopy_sill_p",
+    3,
+    1
+   ],
+   "tolerance": 0.005
+  },
+  {
+   "a": [
+    "body_turtledeck_m",
+    1,
+    -1
+   ],
+   "b": [
+    "body_hump_m",
+    3,
+    -1
+   ],
+   "tolerance": 0.005
+  },
+  {
+   "a": [
+    "canopy_crown_m",
+    1,
+    -1
+   ],
+   "b": [
+    "canopy_sill_m",
+    3,
+    -1
+   ],
+   "tolerance": 0.005
+  }
+ ],
+ "sweeps": [
+  {
+   "name": "L_crown",
+   "origin": [
+    0.32,
+    2.3,
+    -4.97
+   ],
+   "along": [
+    0,
+    0,
+    3.7699999999999996
+   ],
+   "across": [
+    1.6199999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    378,
+    163
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "L_shoulder",
+   "origin": [
+    0.04,
+    2.3,
+    -1.31
+   ],
+   "along": [
+    0,
+    0,
+    4.1
+   ],
+   "across": [
+    1.23,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    411,
+    124
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "L_canopy",
+   "origin": [
+    0.04,
+    2.3,
+    2.72
+   ],
+   "along": [
+    0,
+    0,
+    2.4
+   ],
+   "across": [
+    1.19,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    241,
+    120
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "L_blend",
+   "origin": [
+    0.56,
+    2.3,
+    0.44
+   ],
+   "along": [
+    0,
+    0,
+    4.68
+   ],
+   "across": [
+    0.6799999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    469,
+    69
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5,
+   "bend_deg": 15
+  },
+  {
+   "name": "R_crown",
+   "origin": [
+    -0.32,
+    2.3,
+    -4.97
+   ],
+   "along": [
+    0,
+    0,
+    3.7699999999999996
+   ],
+   "across": [
+    -1.6199999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    378,
+    163
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "R_shoulder",
+   "origin": [
+    -0.04,
+    2.3,
+    -1.31
+   ],
+   "along": [
+    0,
+    0,
+    4.1
+   ],
+   "across": [
+    -1.23,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    411,
+    124
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "R_canopy",
+   "origin": [
+    -0.04,
+    2.3,
+    2.72
+   ],
+   "along": [
+    0,
+    0,
+    2.4
+   ],
+   "across": [
+    -1.19,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    241,
+    120
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "R_blend",
+   "origin": [
+    -0.56,
+    2.3,
+    0.44
+   ],
+   "along": [
+    0,
+    0,
+    4.68
+   ],
+   "across": [
+    -0.6799999999999999,
+    0,
+    0
+   ],
+   "ray": [
+    0,
+    -3.2,
+    0
+   ],
+   "samples": [
+    469,
+    69
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5,
+   "bend_deg": 15
+  },
+  {
+   "name": "windshield_p",
+   "origin": [
+    2,
+    0.48,
+    8.14
+   ],
+   "along": [
+    0,
+    0,
+    0.498
+   ],
+   "across": [
+    0,
+    0.688,
+    0
+   ],
+   "ray": [
+    -1.95,
+    0,
+    0
+   ],
+   "samples": [
+    250,
+    345
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  },
+  {
+   "name": "windshield_m",
+   "origin": [
+    -2,
+    0.48,
+    8.14
+   ],
+   "along": [
+    0,
+    0,
+    0.498
+   ],
+   "across": [
+    0,
+    0.688,
+    0
+   ],
+   "ray": [
+    1.95,
+    0,
+    0
+   ],
+   "samples": [
+    250,
+    345
+   ],
+   "limit": 0.075,
+   "step": 0.035,
+   "span": 5
+  }
+ ]
+}
