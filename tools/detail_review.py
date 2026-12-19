@@ -200,10 +200,11 @@ def isolated(root, groups):
 
 def local_checks(root, src, geo, cfg, seed='review'):
     """Replay registered branch diagnostics in ordinary drafts AND on decoded saves."""
-    from join_check import gate, relief_gate
+    from join_check import gate, relief_gate, section_gate
     from support_check import support_gate
     from wall_check import wall_gate
     state = dict(issues=[])
+    section_gate(geo,cfg.get('section_joins',[]),state)
     gate(geo,cfg.get('continuous_strips',[]),state)
     relief_gate(geo,src,cfg.get('feature_strips',[]),state)
     wall_gate(geo,cfg.get('wall_regions',[]),state)

@@ -74,6 +74,69 @@ def compare(meshes, rails, reference=None):
     return result
 
 
+def section_gate(parts, joins, state):
+    """Check specified solids along a joint. A contact elsewhere cannot pass a slice."""
+    if not joins:
+        return
+    import shapely as sh
+    results = {}
+    for row in joins:
+        name, a, b = row["name"], row["nodes"], row["against"]
+        if not name or name in results or not a or not b or set(a).intersection(b):
+            raise ValueError("need distinct named section joins and disjoint parts")
+        axis = unit(row["axis"])
+        start, end, limit = float(row["start"]), float(row["end"]), float(row["max_gap"])
+        n = row["samples"]
+        if (not np.isfinite([start, end, limit]).all() or start == end or limit < 0
+                or not isinstance(n, int) or n < 3):
+            raise ValueError("invalid section span, sample count or tolerance")
+        offsets = np.linspace(start, end, n)
+
+        def sections(keys):
+            # Build each solid separately so overlaps cannot cancel through odd/even fill.
+            out = [[] for _ in offsets]
+            for key in keys:
+                mesh = parts[key]
+                lines, _, _ = tr.intersections.mesh_multiplane(mesh, np.zeros(3), axis, offsets)
+                snap = max(mesh.scale * 1.e-10, np.finfo(float).eps)
+                for i, edges in enumerate(lines):
+                    if len(edges):
+                        path = sh.multilinestrings(sh.linestrings(np.rint(edges / snap) * snap))
+                        area = sh.build_area(path)
+                        if not area.is_empty:
+                            out[i].append(area)
+            return [sh.union_all(group) for group in out]
+
+        gap = sh.distance(sections(a), sections(b))
+        valid = np.isfinite(gap)
+        i = int(np.nanargmax(gap)) if valid.any() else None
+        misses = np.flatnonzero(~valid)
+        bad = np.flatnonzero(valid & (gap > limit))
+        results[name] = dict(samples=n, misses=len(misses), separated=len(bad),
+                             peak=float(gap[i]) if i is not None else None,
+                             worst_at=float(offsets[i]) if i is not None else None,
+                             missing_at=offsets[misses].tolist(), separated_at=offsets[bad].tolist())
+        if len(misses) or len(bad):
+            state["issues"].append("section_join:" + name)
+    state["section_joins"] = results
+
+
+def recess_profile(depth):
+    """Largest inward departure from midpoint chords across nested sample spans."""
+    a = np.asarray(depth, float)
+    if not np.isfinite(a).all():
+        return dict(peak=None)
+    best = dict(peak=0.)
+    h = a.shape[1] // 2
+    while h:
+        deficit = (a[:, :-2*h] + a[:, 2*h:]) * .5 - a[:, h:-h]
+        i, j = np.unravel_index(deficit.argmax(), deficit.shape)
+        if deficit[i, j] > best["peak"]:
+            best = dict(peak=float(deficit[i, j]), worst_row=int(i), sample=int(j+h), half_span=h)
+        h //= 2
+    return best
+
+
 def gate(parts, strips, state):
     """Gate explicitly registered continuous strips on the actual exterior, in source units."""
     if not strips:
@@ -89,7 +152,17 @@ def gate(parts, strips, state):
         if not keys or not np.isfinite(limit) or limit <= 0:
             raise ValueError("need explicit visible surfaces and finite step budget")
         surface = tr.util.concatenate([parts[k] for k in keys])
-        row = summary(scan(surface, **cfg))
+        budget = cfg.pop("max_recess", None)
+        depth = scan(surface, **cfg)
+        row = summary(depth)
+        if budget is not None:
+            budget = float(budget)
+            if not np.isfinite(budget) or budget < 0:
+                raise ValueError("need finite nonnegative recess limit")
+            row["recess"] = recess_profile(depth)
+            peak = row["recess"]["peak"]
+            if peak is not None and peak > budget:
+                state["issues"].append("recess:" + name)
         results[name] = row
         if row["misses"] or row["jump"]["peak"] is None or row["jump"]["peak"] > limit:
             state["issues"].append("strip:" + name)

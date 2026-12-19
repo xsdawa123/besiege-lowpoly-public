@@ -57,6 +57,25 @@ f -3 -2 -1 # tiny separate piece
                                   dict(name='body',select={'piece':[0]})])
         self.assertEqual(partition(self.p,self.p/'plan.json')[1].tolist(),[1,1,0,0])
 
+    def test_hash_inside_obj_names_is_not_a_comment(self):
+        src=self.p/'tagged.obj'
+        src.write_text("""# header
+v 0 0 0
+v 1 0 0
+v 0 1 0
+o shell#outer
+usemtl skin#1 # outside
+f 1 2 3 # first
+g shell#inner\t# inside
+usemtl skin#2
+f 3 2 1
+""")
+        _,faces,groups,_,material,names=ingest.load(src,True)
+        self.assertEqual(list(groups),['shell#outer','shell#inner'])
+        self.assertEqual(names,['skin#1','skin#2'])
+        self.assertEqual(material.tolist(),[0,1])
+        self.assertEqual(faces.tolist(),[[0,1,2],[2,1,0]])
+
     def test_first_hit_and_unseen(self):
         patch = tr.creation.box([.12,.02,.14])
         small = tr.creation.box([.005,.005,.005]).apply_translation([.2,0,0])

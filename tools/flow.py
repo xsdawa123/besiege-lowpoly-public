@@ -182,7 +182,7 @@ def iterate(p,src,out,budget):
     initial['radial']=bottom(a,proposal,ref)
     initial['probes']=probes(srcmesh,tr.util.concatenate(list(proposal.values())),cfg['probes'])
     initial['issues'].extend(v['name'] for v in initial['probes'] if v['failed'])
-    from join_check import gate,relief_gate,crown_gate
+    from join_check import gate,relief_gate,crown_gate,section_gate
     from wall_check import wall_gate
     from arcfit import datum_gate
     datum=cfg.get("lower_datum")
@@ -199,6 +199,7 @@ def iterate(p,src,out,budget):
     features=cfg.get('feature_strips', [])
     crown_gate(proposal,a,integral,initial)
     wall_gate(proposal,walls,initial)
+    section_gate(proposal,cfg.get('section_joins',[]),initial)
     gate(proposal,strips,initial)
     relief_gate(proposal,srcmesh,features,initial)
     def check_region(arc,g,m):
@@ -207,6 +208,7 @@ def iterate(p,src,out,budget):
         datum_gate(arc,datum,m)
         crown_gate(g,arc,integral,m)
         wall_gate(g,walls,m)
+        section_gate(g,cfg.get('section_joins',[]),m)
         gate(g,strips,m)
         relief_gate(g,srcmesh,features,m)
         m['radial']=bottom(arc,g,ref,a)

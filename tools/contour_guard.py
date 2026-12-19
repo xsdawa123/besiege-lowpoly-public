@@ -212,7 +212,11 @@ def losses(report):
             delta = difference(v['before'], v['after'])
             if delta < 0:
                 fails.append(dict(region=name, index=i, eye=v['eye'], change=delta))
-    return sorted(fails, key=lambda r: r['change'])
+    ordered = sorted(fails, key=lambda r: r['change'])
+    if 'section_guards' in report:
+        from section_guard import losses as section_losses
+        ordered.extend(section_losses(report['section_guards']))
+    return ordered
 
 
 def run(root, protocol, before, after, pixels=640, pairs=12, seed=None, phases=1, fan=0):
@@ -269,6 +273,12 @@ def run(root, protocol, before, after, pixels=640, pairs=12, seed=None, phases=1
                       for g in meshes]
             row.update(inspect(src, variants, pixels, seed+name, pairs, static, owners, phases, fan))
         report['regions'][name] = row
+    if cfg.get('section_guards'):
+        from section_guard import compare
+        full = tr.Trimesh(v, f, process=False)
+        with np.load(root/'inventory/faces.npz') as inventory_map:
+            full.face_attributes['group'] = inventory_map['group']
+        report['section_guards'] = compare(full, *meshes, cfg['section_guards'], seed)
     if hashes != [digest(p) for p in paths]:
         raise ValueError('Inputs changed during comparison')
     report['losses'] = losses(report)

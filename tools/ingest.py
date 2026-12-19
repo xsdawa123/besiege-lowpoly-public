@@ -13,7 +13,13 @@ def load(path, include_materials=False):
  verts=[];groups={};name='default';materials={};by_group={};material=''
  # Metadata only. Never open mtllib, texture paths or scripts from the source.
  for raw in data.removeprefix(b'\xef\xbb\xbf').splitlines():
-  line=raw.partition(b'#')[0].strip().replace(b'\t',b' ')
+  line=raw.strip().replace(b'\t',b' ')
+  if line.startswith(b'#'):continue
+  # Exporters use embedded hashes as part of object, group and material IDs.
+  if line.startswith((b'g ',b'o ',b'usemtl ')):
+   line=line.partition(b' #')[0].rstrip()
+  else:
+   line=line.partition(b'#')[0].rstrip()
   if line.startswith(b'usemtl '):
    material=line[7:].decode('utf8','replace').strip()
    continue
