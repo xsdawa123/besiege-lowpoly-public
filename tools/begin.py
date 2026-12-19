@@ -8,10 +8,11 @@ def run(file,*args):
  subprocess.run([sys.executable,str(tools/file),*map(str,args)],check=True)
 def main():
  parser=argparse.ArgumentParser()
- parser.add_argument('action',choices=['start','observe','compare','check','finish','inspect','hybrid'])
+ parser.add_argument('action',choices=['start','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','iterate'])
  parser.add_argument('project',type=Path)
  parser.add_argument('--zip',type=Path)
  parser.add_argument('--model',type=Path)
+ parser.add_argument('--records',type=Path)
  parser.add_argument('--pixels',type=int,default=144)
  parser.add_argument('--report',default='candidate')
  parser.add_argument('--reference',type=Path)
@@ -22,6 +23,28 @@ def main():
  a=parser.parse_args();p=a.project
  if Path(a.report).name!=a.report or a.report in ['.','..','source','input','inventory','']:parser.error('Use a fresh candidate folder name')
  src=p/'input/mesh.npz';inv=p/'inventory';plan=p/'plan.json'
+ if a.action=='iterate':
+  if not a.records or a.reference or a.model:parser.error('Supply --records measured_seed only')
+  if a.zip:
+   if p.exists():parser.error('New source requires fresh work directory')
+   run('begin.py','start',p,'--zip',a.zip)
+  from flow import run as optimize
+  optimize(p,a.records,p/a.report,a.budget)
+  return
+ if a.action=='savecheck':
+  if not a.records or not a.model or a.model.suffix.lower()!='.bsg':parser.error('Supply --model input.bsg and matching --records folder')
+  from from_save import stage
+  from assembly import check
+  from cast_replay import form
+  # Isolate the output from all source and game paths.
+  dest=Path.cwd()/a.report
+  stage(p,a.records,a.model,dest)
+  check(dest,dest/'original/all.glb',dest/'audit',a.budget)
+  form(dest,dest/'replay')
+  from arc_views import validate
+  validate(dest,dest/'replay')
+  if read(dest/'audit/result.json')['flags'] or read(dest/'replay/views.json')['review']:sys.exit(2)
+  return
  if a.action=='start':
   if not a.zip:parser.error('Supply --zip')
   p.mkdir(parents=True,exist_ok=True)
@@ -39,11 +62,43 @@ def main():
   if model:args+=['--model',model]
   run('parts.py',*args)
   if action=='measure':run('part_atlas.py',folder,folder/'atlas.html')
+ if a.action in ('relief','recover'):
+  if not a.model:parser.error('Supply --model path/to/all.glb')
+  from repair_relief import run as repair
+  dest=p/a.report
+  model=a.model
+  if a.action=='recover':
+   from seams import run as inspect_seams
+   dest.mkdir(exist_ok=False)
+   audit=inspect_seams(p,model,dest/'seams',True,a.budget)
+   if audit['status']=='rejected':raise ValueError('Rejected upstream seams')
+   if audit['changed']:model=dest/'seams/candidate/all.glb'
+   dest=dest/'repair'
+  report=repair(p,model,dest,a.budget)
+  if report['all']['flags']:sys.exit(2)
+  return
+ if a.action=='seams':
+  if not a.model:parser.error('Supply --model path/to/all.glb')
+  from seams import run as inspect_seams
+  from seam_review import summarize
+  report=inspect_seams(p,a.model,p/a.report,True,a.budget)
+  summarize(p/a.report/'seams.json')
+  if report['status'] in ('review','rejected','candidate_needs_review'):sys.exit(2)
+  return
  if a.action=='observe':
   review('measure');return
  review('check')
- if a.action=='check':return
+ if a.action=='check':
+  if (p/'interfaces.json').exists():
+   import datetime
+   dest=p/'source'/('probes_'+datetime.datetime.now().strftime('%Y%m%d_%H%M%S_%f')+'.json')
+   run('windowcheck.py',p,dest)
+  else:print('Source ledger only. Register interfaces.json and repeat check before fitting.')
+  return
  if not a.model:parser.error('Supply --model')
+ if a.action=='residual':
+  run('residual.py',p,a.model.parent,p/a.report,'--seed',a.seed)
+  return
  if a.action=='hybrid':
   from hybridfit.project import project
   project(p,a.model,p/a.report,a.budget,a.factor,a.tolerance)
@@ -89,11 +144,30 @@ def main():
  if a.action=='compare':
   review('measure',a.model)
   joints(False)
+  if a.model.with_name('skins.json').exists():
+   from seams import run as inspect_seams
+   inspect_seams(p,a.model,p/a.report/'seams',True,a.budget)
+   from seam_review import summarize
+   summarize(p/a.report/'seams/seams.json')
+  else:
+   print('No ID73 controls. Curved seam checks pending after hybrid conversion.')
   if (p/'layers.json').exists():
    from parts import digest
    write(p/a.report/'layers.lock.json',dict(sha256=digest(p/'layers.json')))
   return
  review('check',a.model)
+ if a.model.with_name('skins.json').exists():
+  from parts import digest
+  record=p/a.report/'seams'/'seams.json'
+  if not record.exists():raise ValueError('Run compare in a new report for the seam audit')
+  report=read(record)
+  if any(report[k]!=digest(path) for k,path in [
+     ('model',a.model),('source',src),('xml',a.model.with_name('skins.blocks.xml')),
+     ('implementation',tools/'seams.py'),('plan',plan)]):
+   raise ValueError('Stale seam audit. Repeat compare.')
+  if report['status']!='no_trigger':
+   print('Review seam warnings in',record,'before accepting the model')
+   sys.exit(2)
  if (p/a.report/'layers.lock.json').exists() and not (p/'layers.json').exists():raise ValueError('Missing layers.json for this candidate')
  if (p/'layers.json').exists():
   from assembly import check as assembly_check

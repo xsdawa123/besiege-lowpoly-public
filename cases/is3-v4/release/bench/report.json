@@ -1,0 +1,46 @@
+{
+  "counts": {
+    "cases": 150,
+    "quad": 150,
+    "curved": 279,
+    "reversed": 0,
+    "edge_points": 19800,
+    "5x5": 101,
+    "surface_points": 25350,
+    "grid_points": 4922,
+    "padding_triangles": 1200,
+    "matched_triangles": 19088,
+    "mesh_vertices": 16544,
+    "mesh_indices": 60864,
+    "straight": 321,
+    "7x7": 1,
+    "5x11": 1,
+    "11x5": 7,
+    "10x5": 2,
+    "1x1": 19,
+    "1x6": 2,
+    "7x5": 2,
+    "6x5": 2,
+    "5x6": 2,
+    "1x5": 8,
+    "1x7": 2,
+    "1x8": 1
+  },
+  "max_distance": {
+    "edge": 2.1328742150217295e-06,
+    "surface_machine": 3.0391363452508813e-06,
+    "grid_machine": 2.5337662918900605e-06,
+    "normal_local": 9.09276059246622e-05,
+    "mesh_machine": 6.553893854288617e-06
+  },
+  "worst": {
+    "edge": "s0_98",
+    "surface_machine": "s0_92",
+    "grid_machine": "s0_92",
+    "normal_local": "s0_83",
+    "mesh_machine": "s0_83"
+  },
+  "sources": {
+    "release\\run\\selected\\skins.blocks.xml": "405e62c2f6489a8f5b6d7d93d537326fb48e508953ccaeef9b8b1ae78bf2b2d9"
+  }
+}

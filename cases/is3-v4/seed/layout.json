@@ -1,0 +1,155 @@
+{
+  "factor": 2.5,
+  "modules": [
+    "shell",
+    "hull",
+    "detail"
+  ],
+  "running_gear": {
+    "body_half": 0.8716
+  },
+  "roles": {
+    "shell": [
+      61,
+      62
+    ],
+    "detail": [
+      63,
+      64,
+      65,
+      70,
+      71,
+      72,
+      73
+    ],
+    "gun": [
+      66,
+      67,
+      68,
+      69
+    ],
+    "hull": "remaining"
+  },
+  "focus": "shell",
+  "layers": {
+    "hull": "body",
+    "shell": "turret",
+    "detail": "turret",
+    "gun": "pivot",
+    "wheel": "gear",
+    "suspension": "gear",
+    "track": "gear"
+  },
+  "probes": [
+    {
+      "name": "recess",
+      "from": [
+        0.37,
+        1.796,
+        2.6
+      ],
+      "to": [
+        0.37,
+        1.796,
+        1.8
+      ],
+      "radius": 0.009,
+      "tolerance": 0.025
+    },
+    {
+      "name": "transverse0",
+      "from": [
+        0.22,
+        1.796,
+        6.17
+      ],
+      "to": [
+        -0.22,
+        1.796,
+        6.17
+      ],
+      "radius": 0.014,
+      "tolerance": 0.028
+    },
+    {
+      "name": "transverse1",
+      "from": [
+        0.22,
+        1.796,
+        6.284
+      ],
+      "to": [
+        -0.22,
+        1.796,
+        6.284
+      ],
+      "radius": 0.014,
+      "tolerance": 0.028
+    },
+    {
+      "name": "transverse2",
+      "from": [
+        0.22,
+        1.796,
+        6.38
+      ],
+      "to": [
+        -0.22,
+        1.796,
+        6.38
+      ],
+      "radius": 0.014,
+      "tolerance": 0.028
+    },
+    {
+      "name": "bore",
+      "from": [
+        0,
+        1.796,
+        6.6
+      ],
+      "to": [
+        0,
+        1.796,
+        6.12
+      ],
+      "radius": 0.02,
+      "tolerance": 0.022
+    },
+    {
+      "name": "backwall0",
+      "from": [
+        0.35,
+        1.796,
+        2.6
+      ],
+      "to": [
+        0.35,
+        1.796,
+        1.8
+      ],
+      "radius": 0.002,
+      "tolerance": 0.025
+    },
+    {
+      "name": "backwall1",
+      "from": [
+        0.4,
+        1.796,
+        2.6
+      ],
+      "to": [
+        0.4,
+        1.796,
+        1.8
+      ],
+      "radius": 0.002,
+      "tolerance": 0.025
+    }
+  ],
+  "obj_hash": "49a6ff88d80dd3948b29be9b465ec91810f01fc0c515e7a19a25207fbb18de48",
+  "owner": {
+    "shell_scope": "gun",
+    "gun_hood": "gun"
+  }
+}

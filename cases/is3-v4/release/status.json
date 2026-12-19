@@ -1,0 +1,17 @@
+{
+  "geometry": {
+    "count": 150,
+    "drift": 0.0,
+    "detached": [],
+    "sha": "94590d3555c026f4bffceae3dc4afbc39935975303b1b21e3699c311031f94a8"
+  },
+  "unity": "passed",
+  "game": "not run",
+  "max_distance": {
+    "edge": 2.1328742150217295e-06,
+    "surface_machine": 3.0391363452508813e-06,
+    "grid_machine": 2.5337662918900605e-06,
+    "normal_local": 9.09276059246622e-05,
+    "mesh_machine": 6.553893854288617e-06
+  }
+}

@@ -1,0 +1,844 @@
+{
+ "inputs": {
+  "release\\input\\mesh.npz": "8a5f03038e3efc02c5094da31ef9fb983dc3685afc8f4b6d050acff92a0350d2",
+  "blind\\layout.json": "321d8a9b440a61c1091d4b46dc2c3e6a2d7e82e6073376dbfe3f764ce1f7a715",
+  "blind\\shell.py": "d323e04c72167329c6ac178a1b1fd399ea1ba201ff5790259114ae07da67325b",
+  "blind\\hull.py": "0b5a156f82a2522cc7f0cbca8533e51eb09268949f7bb21a1e0d06c471e507ec",
+  "blind\\detail.py": "6bcaa3e0123e7968832afa5b9ca11051579246b8a8f1309c58f2589d7fbc209d",
+  "tools\\adaptive_render.py": "e12bfe825dcedc82797968be4851fae5c895fa1cb71d1cfce062870624f68df1",
+  "tools\\arcfit.py": "4f6e3f6d10d0fa70a3b42be78138514f0afa19761cacbe1a14dc050143099653",
+  "tools\\arc_views.py": "026d465e73466a23bf4222a3f96f95c1ddd600d9baf95653b1d598c7a8214166",
+  "tools\\assembly.py": "634d34a36459d60c73e7fd52edb49429e6ad933fcbb04da76251483985add4ee",
+  "tools\\assembly_rays.py": "b8c25c226e484cd47b0f874661497d5d58373c0104535dadcb4ac7adc52cfa57",
+  "tools\\autoview.py": "4cffd50175728513cba13a3633113ad159fd1e05457c65c5090fd1bd7b43f237",
+  "tools\\begin.py": "209a16f730eb909c00bd0509563566ac94f27f949052354df16d5acbcb63a759",
+  "tools\\buildcase.py": "fb65a7e9fea0a84ed146406e53508f563dd05ca344b576940023d45b8340c753",
+  "tools\\cameras.py": "2bf1acb7647a4fe13cfc377b4681640fa84fe7c452a5a2e1c6d7ea401a409a3c",
+  "tools\\cast_replay.py": "32937c1638c9538f58db164c945ef4050f98b48bcbb0ce64082738c56facfb07",
+  "tools\\evaluate.py": "885169902e005ffdbedbe08252a658e47eccb2addff639ef19493744602b675f",
+  "tools\\fit.py": "1b5bc733de64c248769ca992e549de57d18d7be7f20eef9452f0e4dd2e806681",
+  "tools\\flow.py": "b6d1534da1cac4bd7507e1166b26dcc5c64efb67a1ec591f91eb24dc20aa9cf6",
+  "tools\\from_save.py": "3f5d86e458c947f07c62a220576c13a11cb4ba863bb333f8f71ef6649c1602a2",
+  "tools\\gates.py": "cdcd0475a5decf68efafef298ff303cde09f9ecc7a50a6a84312c35398d26e61",
+  "tools\\geometry.py": "fb2c2fa2e6ba30ef074bda13f2f20e4b58f1191f3948017a359e20d43e7f86d1",
+  "tools\\holdout.py": "d86b62ffcb9188d9fe74d3ee9e708d4c8979b6034f17762f1c15c0815ed3fb34",
+  "tools\\ingest.py": "fb3bdd93d381a1710de4a0b36672b6092af6932435868f2d54c3edd3da8c5a73",
+  "tools\\interfaces.py": "b58cd2a20aa712159e27b435cfea6eea30a0e0a7bcbf6431bc91dbf409533b9f",
+  "tools\\interface_delta.py": "4b4511e73df7df99989da4b8f142adeb90b526bf3b612d41ba3922de0d5dd636",
+  "tools\\layer_views.py": "32653cd89bedde5e90e8693abcaa57a1320c4a608c15bff7846f324cad29a772",
+  "tools\\layout.py": "4052cc65718a6042b2641516af04cbd1eea49a0ccf99440ee8f2579cba809791",
+  "tools\\local.py": "e2e5de91dd25440c9b7310d2e7705a0ec4b5382e9773e6351ed304fd6e216498",
+  "tools\\logbook.py": "643d9794dbbe9a224bf4cc4ea1cb8a6de40a236f03bd8651c3ffce555d9ff587",
+  "tools\\optics.py": "0628115506877186058c09dace8c769167563e37f3f471167f7a4d5b8dff6e00",
+  "tools\\parts.py": "edecdd3ea2993c8ae91c164001c8760dee5372d6173dfcfb1eaee4dc287c34ea",
+  "tools\\part_atlas.py": "7a8807ac69ff0006a004a11cf7881047790128431f8ebbc51ca13aad59ef5c3a",
+  "tools\\part_views.py": "1daffd40619f079d3962a46c75429ca30798616139ba8e522e36a773e83a5c39",
+  "tools\\planes.py": "813f8ec89d500cd82833cb05509f05c979e4edd92eb62aeefa788de375cec2d0",
+  "tools\\probe.py": "47b525b1d4a90058921a41a576366ce12d44dacf571b4faf277e48d4faa3b6a4",
+  "tools\\recheck.py": "84ff3dcb68e62075d70e1fab47e824c85b99f77594e0693d9f1c67723b544948",
+  "tools\\relief.py": "13dd6d3433d66bf5bbcbfcdc984dd5a003f89f4ad7d3f7a83257785ae5fca031",
+  "tools\\relief_cast.py": "3ab44918163f278440e760626e042d9a865ffcf7c7a620a6f5c86fe2757a6078",
+  "tools\\relief_slot.py": "465180c74228a61af61da583e4d8adec6ad1875a4daf1cecf683ce592544d3e7",
+  "tools\\render.py": "685f642013ce4557d03dfffe01b558fff7c84a6ceea4cb207aa7e38a7fb881f3",
+  "tools\\repair_relief.py": "2fa293868382820982baca56e54f7222fb476d0e9cf45f2d711f82eccf2d4da8",
+  "tools\\residual.py": "ba4342692f7aecb214d1b02150fbf3ee6d204a380eddac6597a11313cdfdccd2",
+  "tools\\rolling.py": "befdd7d0ecd906f7db74adedd9fe15703e062d24fb5cf09c67734ed9ad68380f",
+  "tools\\roof_fit.py": "258d10667e967824f8d29a05d9c26eec539f0aa2bded2b3ba0ef66542da09d6d",
+  "tools\\scan.py": "1fb2dd0814ff89ff73c4efc4483023cde6e4a802abca1d31378696bbba339fdc",
+  "tools\\seams.py": "8d2dd7470a315d54d3d2cb3d98faea1afa891349516b5f54c1c70cbe35bc8fcb",
+  "tools\\seam_review.py": "7c2c425026d3ba17b31c9483a2c6c74e9c5818b5cc130469a2f50a374bcbca62",
+  "tools\\setback.py": "df26bca4568adc7bc9228e7443f82aec7e65cafbf08c7cf360710a28a3d85ab8",
+  "tools\\sheet.py": "8cf7e85743f0a62a6e2e16782403fdc034db0a167ab22f024b050f473cf69caa",
+  "tools\\test_arcfit.py": "45b83296535f3a48ffd45f0b10fc534ab9361547a987a4785bd606a10ff336d8",
+  "tools\\test_autoview.py": "0c43c4a02ae2b1f60f5cb752bea28f7b6917e043992b0822bf2d20a5591398de",
+  "tools\\test_flow.py": "64544debe563b166caddfa27e013c6cc54b3e888909216ca41acaabd4c364266",
+  "tools\\test_interfaces.py": "5278ee111662639ab30b24a1c5277921e3e99257d50b34b56959db5a66fff8e0",
+  "tools\\test_interface_delta.py": "3eadaa3dc05a61d86a00f10aad5d17546c42b06271b09b37a24abd60813243d9",
+  "tools\\test_layout.py": "1a7174578ec48b9bea9a281b62ce4927a48ce9f1a6993d5f8823eb8f3b8f8f23",
+  "tools\\test_parts.py": "221eade8aaacee25359c44a6fe9f0299646c7aa9c994aee1c51d522c0020e2f0",
+  "tools\\test_preflight.py": "d8fae081f9eb11445db1473c9ddf59ecdae68bc48f2766796ded26d31f9d2278",
+  "tools\\test_relief.py": "a4727cf4a9b7a6c4c2fd2d0ef45bf0a29dd288aa5128fbb6f3d185e17dd8ae9c",
+  "tools\\test_residual.py": "c27dc1ebde0b892170c203f9902977479249b6460cbf8ddbe97cc1477176fcff",
+  "tools\\test_seams.py": "0bd611e2ab2eda0561a9c9b2562b1e88f53e7a67ab833ae443624bbb4ec6d662",
+  "tools\\track_readback.py": "90f69e67968755a5c50bbc08c11ad53da2bf237d029da0c359fda04609991b4d",
+  "tools\\variants.py": "4b1bb225d643fa176f24905a875411892610d403eea50a46c579740383a3fef7",
+  "tools\\verify_rim_unity.py": "a5411f54c7641880b79d67be7d6769c6575b4afdbea19e4a615f44af165c82fa",
+  "tools\\windowcheck.py": "4434eed80892dbdffce51825b73032251dc4a6e2603cae2db8443a33a9329154",
+  "tools\\hybridfit\\auto.py": "99f004354569e72b12f057aa7dd216fea2f842345c0d816574d00c103cf8b2ff",
+  "tools\\hybridfit\\band.py": "b593a2b53b108ef8a3aa61067e436006cc4be8f89b58bdf7e6d2f39cebb7c571",
+  "tools\\hybridfit\\codec.py": "aac57e10c8a35a4ca35e44220e8b1e82b56d172013b2429c7488725fcce22a5b",
+  "tools\\hybridfit\\guard.py": "f31cac67bd59d4a2e86b477025f21313539115de407ca25c990f4c89010451ba",
+  "tools\\hybridfit\\primitive.py": "c2fc1eb292a4c8887c5dc631cbe0fa92183e271bc72a9198a0bd4753fc2c9e03",
+  "tools\\hybridfit\\project.py": "a0bfeb4ce5099019b1a2689a57ff58b38ea7eafdd797d71bdec0359b251990e8",
+  "tools\\hybridfit\\ray.py": "4d59a2df8c6171e799f41099991fe225fab7b5a7eaf7c1bc5b518cbc75d3ff40",
+  "tools\\hybridfit\\schema.py": "fd019816b3dacf2d36cf74dd35036be00244e8265599af9281f43a1032c41cdb",
+  "tools\\hybridfit\\smooth.py": "1e4862befd7074df9b6a6bd71303b07bf3e1308de4841e71b56c3e6d4c1cd82d",
+  "tools\\hybridfit\\surface.py": "5a88084db0a27201a2eba2b5f044dd1ea5a7c11ca6a6af9d69c21542f258e2ca",
+  "tools\\hybridfit\\test_hybrid.py": "546b8007e38fab728af40e44a73e682bd75c4ff1fed50163343c27322ba16234",
+  "tools\\hybridfit\\test_tracks.py": "6d8164248afb14348cdc421a041ca6f0f059be2a4e13ac218b2cf0915d02c19b",
+  "tools\\hybridfit\\tracks.py": "e734b9a8971ae5bf3f9066377b5cdae341e23d441763650b7d49299c9ddfa3e9",
+  "tools\\hybridfit\\unity.py": "1774cf09f9ccd341377fda337c544adfc08a3ab72ff3b5b8e37f6c8e821762f3",
+  "tools\\hybridfit\\__init__.py": "54c7fdb1368cd786713aa2e8a1bdb971ea6b51ac948e70ab2ff482b9aaf08514",
+  "tools\\hybridfit\\__main__.py": "34a3b5acdcb864b9fb46ca92f3884227dd84ece93be834d030c4c6c91667ad19"
+ },
+ "steps": [
+  {
+   "stage": "readback",
+   "count": 150,
+   "drift": 0.0,
+   "detached": [],
+   "sha": "ffab4b0f3991e9df09b6647b511153cff5dfa59beda04858532ac9dfa5242cdf"
+  },
+  {
+   "stage": "cross-part",
+   "metrics": {
+    "vertex_angle_max": 4.834845073565401,
+    "vertex_mean": 2.2204956751806786,
+    "angle_max": 4.810162837889523,
+    "angle_mean": 2.221643794112864,
+    "step_max": 0.00039222034532403156,
+    "overlap_min": -0.002750899577103991,
+    "edges": [
+     2.5416428285347936,
+     2.0601324423647673,
+     3.2317245789183637,
+     4.810162837889523
+    ],
+    "lower_dy": 0.0009684562683105469,
+    "span": 1.0131357026409362,
+    "plate": {
+     "plate": "shell_deck",
+     "zone": [
+      -0.6036059188842773,
+      0.642804398536682,
+      0.6036059665679931,
+      1.7989999771118164
+     ],
+     "max_penetration": -0.000250099364535461,
+     "exposed": 0,
+     "median": 0.0019206775736477777,
+     "p95": 0.006600666192829197,
+     "valid": 19360
+    }
+   },
+   "issues": [
+    "step_max",
+    "vertex_angle_max",
+    "open"
+   ],
+   "radial": [
+    {
+     "side": 1,
+     "region": "lower",
+     "matched": 3611,
+     "missing": 0,
+     "mean": 0.015489521819904548,
+     "p95": 0.03737510300074309,
+     "step": 1.0131357026409362
+    },
+    {
+     "side": 1,
+     "region": "shoulder",
+     "matched": 3611,
+     "missing": 0,
+     "mean": 0.02123660686470734,
+     "p95": 0.05197298711424858,
+     "step": 1.0131357026409362
+    },
+    {
+     "side": -1,
+     "region": "lower",
+     "matched": 3611,
+     "missing": 0,
+     "mean": 0.017010469782939353,
+     "p95": 0.0419617813045966,
+     "step": 1.0131357026409362
+    },
+    {
+     "side": -1,
+     "region": "shoulder",
+     "matched": 3611,
+     "missing": 0,
+     "mean": 0.021971765415133925,
+     "p95": 0.05561593740069404,
+     "step": 1.0131357026409362
+    }
+   ],
+   "probes": [
+    {
+     "name": "recess",
+     "points": 29,
+     "source": 0.3752054545454544,
+     "actual": 0.3752083012345646,
+     "p75": 2.5032730834873007e-05,
+     "failed": false
+    },
+    {
+     "name": "transverse0",
+     "points": 29,
+     "source": 0.44,
+     "actual": 0.44,
+     "p75": 0.0,
+     "failed": false
+    },
+    {
+     "name": "transverse1",
+     "points": 29,
+     "source": 0.059782286630036624,
+     "actual": 0.06519619623725378,
+     "p75": 0.009745615583735767,
+     "failed": false
+    },
+    {
+     "name": "transverse2",
+     "points": 29,
+     "source": 0.44,
+     "actual": 0.44,
+     "p75": 0.0,
+     "failed": false
+    },
+    {
+     "name": "bore",
+     "points": 29,
+     "source": 0.47999999999999954,
+     "actual": 0.47999999999999954,
+     "p75": 0.0,
+     "failed": false
+    },
+    {
+     "name": "backwall0",
+     "points": 29,
+     "source": 0.6038577242418455,
+     "actual": 0.6038317708407495,
+     "p75": 0.02403246821357108,
+     "failed": false
+    },
+    {
+     "name": "backwall1",
+     "points": 29,
+     "source": 0.4744524557935641,
+     "actual": 0.474422741955121,
+     "p75": 0.016950615472302033,
+     "failed": false
+    }
+   ]
+  },
+  {
+   "stage": "pass1",
+   "order": [
+    1,
+    0,
+    1,
+    0
+   ],
+   "level": 0.6,
+   "anchor": 7.0,
+   "trace": [
+    {
+     "vertex_angle_max": 1.9389508561694557,
+     "vertex_mean": 0.4046291428893909,
+     "angle_max": 1.964496182611316,
+     "angle_mean": 0.3963727784933833,
+     "step_max": 7.882646887266597e-05,
+     "overlap_min": 0.0005384445190429688,
+     "edges": [
+      0.22189078660744785,
+      0.24366881707353352,
+      1.964496182611316,
+      0.7353168389951013
+     ]
+    },
+    {
+     "vertex_angle_max": 1.1633860389072004,
+     "vertex_mean": 0.2163361276859788,
+     "angle_max": 1.1774116848007146,
+     "angle_mean": 0.21716788589422986,
+     "step_max": 5.0308386987471683e-05,
+     "overlap_min": 0.0009693145751953125,
+     "edges": [
+      0.08381588186392566,
+      0.1802826136961481,
+      1.1774116848007146,
+      0.271550784075174
+     ]
+    }
+   ],
+   "line_search": [
+    {
+     "fraction": 1.0,
+     "metrics": {
+      "vertex_angle_max": 0.5513936148221855,
+      "vertex_mean": 0.12989489870481535,
+      "angle_max": 0.540942094805319,
+      "angle_mean": 0.1280509183785575,
+      "step_max": 3.7569209085118026e-05,
+      "overlap_min": 0.0014423370361328126,
+      "edges": [
+       0.11699079226457741,
+       0.16541470057274615,
+       0.540942094805319,
+       0.23151982794445014
+      ],
+      "lower_dy": 0.0006312370300294301,
+      "span": 0.9965575853703744
+     },
+     "issues": [
+      "lower"
+     ],
+     "radial": [
+      {
+       "side": 1,
+       "region": "lower",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.014038787010464166,
+       "p95": 0.04254396095690549,
+       "step": 1.0131357026409362
+      },
+      {
+       "side": 1,
+       "region": "shoulder",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.013658852856820027,
+       "p95": 0.030676487990909718,
+       "step": 1.0131357026409362
+      },
+      {
+       "side": -1,
+       "region": "lower",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.013948145994535708,
+       "p95": 0.04378797760873143,
+       "step": 1.0131357026409362
+      },
+      {
+       "side": -1,
+       "region": "shoulder",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.013755973622240767,
+       "p95": 0.03203139756480877,
+       "step": 1.0131357026409362
+      }
+     ],
+     "probes": [
+      {
+       "name": "recess",
+       "points": 29,
+       "source": 0.3752054545454544,
+       "actual": 0.3752083012345646,
+       "p75": 2.5032730834873007e-05,
+       "failed": false
+      },
+      {
+       "name": "transverse0",
+       "points": 29,
+       "source": 0.44,
+       "actual": 0.44,
+       "p75": 0.0,
+       "failed": false
+      },
+      {
+       "name": "transverse1",
+       "points": 29,
+       "source": 0.059782286630036624,
+       "actual": 0.06519619623725378,
+       "p75": 0.009745615583735767,
+       "failed": false
+      },
+      {
+       "name": "transverse2",
+       "points": 29,
+       "source": 0.44,
+       "actual": 0.44,
+       "p75": 0.0,
+       "failed": false
+      },
+      {
+       "name": "bore",
+       "points": 29,
+       "source": 0.47999999999999954,
+       "actual": 0.47999999999999954,
+       "p75": 0.0,
+       "failed": false
+      },
+      {
+       "name": "backwall0",
+       "points": 29,
+       "source": 0.6038577242418455,
+       "actual": 0.6038317708407495,
+       "p75": 0.02403246821357108,
+       "failed": false
+      },
+      {
+       "name": "backwall1",
+       "points": 29,
+       "source": 0.4744524557935641,
+       "actual": 0.474422741955121,
+       "p75": 0.016950615472302033,
+       "failed": false
+      }
+     ]
+    },
+    {
+     "fraction": 0.5,
+     "metrics": {
+      "vertex_angle_max": 0.8302327799717383,
+      "vertex_mean": 0.18793051668313412,
+      "angle_max": 0.8441160064279714,
+      "angle_mean": 0.18712461467571076,
+      "step_max": 4.30083361413123e-05,
+      "overlap_min": 0.001216888427734375,
+      "edges": [
+       0.10328353428710917,
+       0.174230738680862,
+       0.8441160064279714,
+       0.24828785166867126
+      ],
+      "lower_dy": 0.0005936622619628906,
+      "span": 0.9984494247969993
+     },
+     "issues": [],
+     "radial": [
+      {
+       "side": 1,
+       "region": "lower",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.013607419041204341,
+       "p95": 0.039938463381618106,
+       "step": 1.0131357026409362
+      },
+      {
+       "side": 1,
+       "region": "shoulder",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.014115780794055274,
+       "p95": 0.031816474071012624,
+       "step": 1.0131357026409362
+      },
+      {
+       "side": -1,
+       "region": "lower",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.013583357646629171,
+       "p95": 0.04189860077250429,
+       "step": 1.0131357026409362
+      },
+      {
+       "side": -1,
+       "region": "shoulder",
+       "matched": 3611,
+       "missing": 0,
+       "mean": 0.014242633186944133,
+       "p95": 0.03306771618247706,
+       "step": 1.0131357026409362
+      }
+     ],
+     "probes": [
+      {
+       "name": "recess",
+       "points": 29,
+       "source": 0.3752054545454544,
+       "actual": 0.3752083012345646,
+       "p75": 2.5032730834873007e-05,
+       "failed": false
+      },
+      {
+       "name": "transverse0",
+       "points": 29,
+       "source": 0.44,
+       "actual": 0.44,
+       "p75": 0.0,
+       "failed": false
+      },
+      {
+       "name": "transverse1",
+       "points": 29,
+       "source": 0.059782286630036624,
+       "actual": 0.06519619623725378,
+       "p75": 0.009745615583735767,
+       "failed": false
+      },
+      {
+       "name": "transverse2",
+       "points": 29,
+       "source": 0.44,
+       "actual": 0.44,
+       "p75": 0.0,
+       "failed": false
+      },
+      {
+       "name": "bore",
+       "points": 29,
+       "source": 0.47999999999999954,
+       "actual": 0.47999999999999954,
+       "p75": 0.0,
+       "failed": false
+      },
+      {
+       "name": "backwall0",
+       "points": 29,
+       "source": 0.6038577242418455,
+       "actual": 0.6038317708407495,
+       "p75": 0.02403246821357108,
+       "failed": false
+      },
+      {
+       "name": "backwall1",
+       "points": 29,
+       "source": 0.4744524557935641,
+       "actual": 0.474422741955121,
+       "p75": 0.016950615472302033,
+       "failed": false
+      }
+     ],
+     "chosen": true
+    }
+   ],
+   "metrics": {
+    "vertex_angle_max": 0.8302327799717383,
+    "vertex_mean": 0.18793051668313412,
+    "angle_max": 0.8441160064279714,
+    "angle_mean": 0.18712461467571076,
+    "step_max": 4.30083361413123e-05,
+    "overlap_min": 0.001216888427734375,
+    "edges": [
+     0.10328353428710917,
+     0.174230738680862,
+     0.8441160064279714,
+     0.24828785166867126
+    ],
+    "lower_dy": 0.0005936622619628906,
+    "span": 0.9984494247969993,
+    "plate": {
+     "plate": "shell_deck",
+     "zone": [
+      -0.604298586845398,
+      0.6370183444023132,
+      0.604298586845398,
+      1.7989999771118164
+     ],
+     "max_penetration": -0.0021489956154866208,
+     "exposed": 0,
+     "median": 0.0024310480843663385,
+     "p95": 0.004683790685826983,
+     "valid": 19360
+    }
+   },
+   "issues": [],
+   "count": 150,
+   "drift": 0.0,
+   "detached": [],
+   "sha": "94590d3555c026f4bffceae3dc4afbc39935975303b1b21e3699c311031f94a8",
+   "after": {
+    "metrics": {
+     "vertex_angle_max": 0.8302327799717383,
+     "vertex_mean": 0.18793051668313412,
+     "angle_max": 0.8441160064279714,
+     "angle_mean": 0.18712461467571076,
+     "step_max": 4.30083361413123e-05,
+     "overlap_min": 0.001216888427734375,
+     "edges": [
+      0.10328353428710917,
+      0.174230738680862,
+      0.8441160064279714,
+      0.24828785166867126
+     ],
+     "lower_dy": 0.0005936622619628906,
+     "span": 0.9984494247969993,
+     "plate": {
+      "plate": "shell_deck",
+      "zone": [
+       -0.604298586845398,
+       0.6370183444023132,
+       0.604298586845398,
+       1.7989999771118164
+      ],
+      "max_penetration": -0.0021489956154866208,
+      "exposed": 0,
+      "median": 0.0024310480843663385,
+      "p95": 0.004683790685826983,
+      "valid": 19360
+     }
+    },
+    "issues": [],
+    "radial": [
+     {
+      "side": 1,
+      "region": "lower",
+      "matched": 3611,
+      "missing": 0,
+      "mean": 0.013607419041204341,
+      "p95": 0.039938463381618106,
+      "step": 1.0131357026409362
+     },
+     {
+      "side": 1,
+      "region": "shoulder",
+      "matched": 3611,
+      "missing": 0,
+      "mean": 0.014115780794055274,
+      "p95": 0.031816474071012624,
+      "step": 1.0131357026409362
+     },
+     {
+      "side": -1,
+      "region": "lower",
+      "matched": 3611,
+      "missing": 0,
+      "mean": 0.013583357646629171,
+      "p95": 0.04189860077250429,
+      "step": 1.0131357026409362
+     },
+     {
+      "side": -1,
+      "region": "shoulder",
+      "matched": 3611,
+      "missing": 0,
+      "mean": 0.014242633186944133,
+      "p95": 0.03306771618247706,
+      "step": 1.0131357026409362
+     }
+    ],
+    "probes": [
+     {
+      "name": "recess",
+      "points": 29,
+      "source": 0.3752054545454544,
+      "actual": 0.3752083012345646,
+      "p75": 2.5032730834873007e-05,
+      "failed": false
+     },
+     {
+      "name": "transverse0",
+      "points": 29,
+      "source": 0.44,
+      "actual": 0.44,
+      "p75": 0.0,
+      "failed": false
+     },
+     {
+      "name": "transverse1",
+      "points": 29,
+      "source": 0.059782286630036624,
+      "actual": 0.06519619623725378,
+      "p75": 0.009745615583735767,
+      "failed": false
+     },
+     {
+      "name": "transverse2",
+      "points": 29,
+      "source": 0.44,
+      "actual": 0.44,
+      "p75": 0.0,
+      "failed": false
+     },
+     {
+      "name": "bore",
+      "points": 29,
+      "source": 0.47999999999999954,
+      "actual": 0.47999999999999954,
+      "p75": 0.0,
+      "failed": false
+     },
+     {
+      "name": "backwall0",
+      "points": 29,
+      "source": 0.6038577242418455,
+      "actual": 0.6038317708407495,
+      "p75": 0.02403246821357108,
+      "failed": false
+     },
+     {
+      "name": "backwall1",
+      "points": 29,
+      "source": 0.4744524557935641,
+      "actual": 0.474422741955121,
+      "p75": 0.016950615472302033,
+      "failed": false
+     }
+    ]
+   },
+   "visible": [
+    {
+     "mean": 0.013383611349136569,
+     "p95": 0.0358976225864669,
+     "iou": 0.9823837121016159,
+     "samples": [
+      43253,
+      43253
+     ]
+    },
+    {
+     "mean": 0.011704247202149612,
+     "p95": 0.03470978384067597,
+     "iou": 0.9829275383825666,
+     "samples": [
+      43253,
+      43309
+     ]
+    }
+   ],
+   "regression": {
+    "limit": {
+     "mean": 0.0020262714052818724,
+     "p95": 0.0050656785132046816,
+     "iou": 0.005
+    },
+    "loss": {
+     "mean": -0.0016793641469869565,
+     "p95": -0.0011878387457909326,
+     "iou": -0.0005438262809507322
+    },
+    "worse": [],
+    "failed": []
+   }
+  }
+ ],
+ "status": "sealed",
+ "track": {
+  "count": 8,
+  "min_corner_distance": 0.052529728018589905
+ },
+ "selected": "pass1",
+ "final": {
+  "metrics": {
+   "vertex_angle_max": 0.8302327799717383,
+   "vertex_mean": 0.18793051668313412,
+   "angle_max": 0.8441160064279714,
+   "angle_mean": 0.18712461467571076,
+   "step_max": 4.30083361413123e-05,
+   "overlap_min": 0.001216888427734375,
+   "edges": [
+    0.10328353428710917,
+    0.174230738680862,
+    0.8441160064279714,
+    0.24828785166867126
+   ],
+   "lower_dy": 0.0005936622619628906,
+   "span": 0.9984494247969993,
+   "plate": {
+    "plate": "shell_deck",
+    "zone": [
+     -0.604298586845398,
+     0.6370183444023132,
+     0.604298586845398,
+     1.7989999771118164
+    ],
+    "max_penetration": -0.0021489956154866208,
+    "exposed": 0,
+    "median": 0.0024310480843663385,
+    "p95": 0.004683790685826983,
+    "valid": 19360
+   }
+  },
+  "issues": [],
+  "radial": [
+   {
+    "side": 1,
+    "region": "lower",
+    "matched": 3611,
+    "missing": 0,
+    "mean": 0.013607419041204341,
+    "p95": 0.039938463381618106,
+    "step": 1.0131357026409362
+   },
+   {
+    "side": 1,
+    "region": "shoulder",
+    "matched": 3611,
+    "missing": 0,
+    "mean": 0.014115780794055274,
+    "p95": 0.031816474071012624,
+    "step": 1.0131357026409362
+   },
+   {
+    "side": -1,
+    "region": "lower",
+    "matched": 3611,
+    "missing": 0,
+    "mean": 0.013583357646629171,
+    "p95": 0.04189860077250429,
+    "step": 1.0131357026409362
+   },
+   {
+    "side": -1,
+    "region": "shoulder",
+    "matched": 3611,
+    "missing": 0,
+    "mean": 0.014242633186944133,
+    "p95": 0.03306771618247706,
+    "step": 1.0131357026409362
+   }
+  ],
+  "probes": [
+   {
+    "name": "recess",
+    "points": 29,
+    "source": 0.3752054545454544,
+    "actual": 0.3752083012345646,
+    "p75": 2.5032730834873007e-05,
+    "failed": false
+   },
+   {
+    "name": "transverse0",
+    "points": 29,
+    "source": 0.44,
+    "actual": 0.44,
+    "p75": 0.0,
+    "failed": false
+   },
+   {
+    "name": "transverse1",
+    "points": 29,
+    "source": 0.059782286630036624,
+    "actual": 0.06519619623725378,
+    "p75": 0.009745615583735767,
+    "failed": false
+   },
+   {
+    "name": "transverse2",
+    "points": 29,
+    "source": 0.44,
+    "actual": 0.44,
+    "p75": 0.0,
+    "failed": false
+   },
+   {
+    "name": "bore",
+    "points": 29,
+    "source": 0.47999999999999954,
+    "actual": 0.47999999999999954,
+    "p75": 0.0,
+    "failed": false
+   },
+   {
+    "name": "backwall0",
+    "points": 29,
+    "source": 0.6038577242418455,
+    "actual": 0.6038317708407495,
+    "p75": 0.02403246821357108,
+    "failed": false
+   },
+   {
+    "name": "backwall1",
+    "points": 29,
+    "source": 0.4744524557935641,
+    "actual": 0.474422741955121,
+    "p75": 0.016950615472302033,
+    "failed": false
+   }
+  ]
+ },
+ "output": {
+  "count": 150,
+  "drift": 0.0,
+  "detached": [],
+  "sha": "94590d3555c026f4bffceae3dc4afbc39935975303b1b21e3699c311031f94a8"
+ }
+}
