@@ -8,7 +8,7 @@ def run(file,*args):
  subprocess.run([sys.executable,str(tools/file),*map(str,args)],check=True)
 def main():
  parser=argparse.ArgumentParser()
- parser.add_argument('action',choices=['start','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','iterate','draft','audit'])
+ parser.add_argument('action',choices=['start','structure','profiles','study','budget','seal','local','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','iterate','draft','audit'])
  parser.add_argument('project',type=Path)
  parser.add_argument('--zip','--source',dest='zip',type=Path)
  parser.add_argument('--baseline',type=Path,help='Frozen draft folder for per-direction audit')
@@ -20,6 +20,7 @@ def main():
  parser.add_argument('--reference',type=Path)
  parser.add_argument('--seed',default='review')
  parser.add_argument('--budget',type=int,default=150)
+ parser.add_argument('--part',help='One observed part for local inspection, include its interface peers in build()')
  parser.add_argument('--factor',type=float,default=2.5)
  parser.add_argument('--tolerance',type=float,default=.028)
  a=parser.parse_args();p=a.project
@@ -27,11 +28,50 @@ def main():
  src=p/'input/mesh.npz';inv=p/'inventory';plan=p/'plan.json'
  if (a.baseline or a.save) and a.action!='audit':parser.error('--baseline and --save require audit')
  if a.save and a.baseline:parser.error('Compare revisions and save drift in separate reports')
+ if a.part and a.action!='local':parser.error('--part is only for local checks')
+ if a.action in ('structure','profiles','study','budget','seal','local'):
+  import structure, local_review as local
+  current=local.active(p)
+  if a.action=='structure':
+   structure.template(p)
+   if current:local.template(p)
+   return
+  if a.action in ('profiles','local','budget') and not current:
+   parser.error('Start a fresh project for the feature-level review. Keep old locks intact.')
+  ledger=read(p/'structure.json')['parts']
+  if a.action=='profiles':
+   _,ids,tri,pieces=structure.source(p)
+   local.atlas(p,ledger,tri,ids)
+   if read(inv/'inventory.json').get('feature_watch'):
+    from feature_watch import catalog
+    catalog(p,ledger,tri,ids,pieces)
+   print('Review isolated profiles and assembled context in',p/'profiles/index.json')
+  elif a.action=='budget':
+   from feature_contract import study
+   _,ids,tri,_=structure.source(p)
+   study(p,ledger,ids,tri,False)
+   write(p/'budget-suggestion.json',local.allocate(ledger,a.budget))
+   print('Nonbinding allocation:',p/'budget-suggestion.json')
+  elif a.action=='local':
+   if not a.records:parser.error('Supply --records trusted author folder')
+   from visual import draft
+   draft(p,a.records,p/a.report,a.budget,local_only=True,part=a.part)
+  else:
+   if current:
+    local.validate(p,ledger)
+    if a.action=='seal':
+     local.check_partitions(p)
+     local.mapping(p,ledger)
+   structure.verify(p,a.budget,seal=a.action=='seal',studying=a.action=='study')
+  return
+ if a.action in ('draft','iterate') and a.pixels<100:parser.error('Cycle requires at least 100 pixels')
  if a.action in ('draft','audit'):
   if not a.records:parser.error('Pass --records trusted_seed (draft) or protocol.json (audit)')
   from visual import draft,audit
   if a.action=='draft':
-   draft(p,a.records,p/a.report)
+   draft(p,a.records,p/a.report,a.budget)
+   from quality_cycle import cycle
+   if cycle(p,p/a.report,a.budget,a.pixels)['status']!='checked':sys.exit(2)
   else:
    if not a.model or a.model.name!='all.glb':parser.error('Supply --model folder/all.glb with matching controls')
    result=audit(p,a.model.parent,a.records,p/a.report,a.budget,a.pixels,a.seed,a.reference,a.baseline,a.save)
@@ -40,10 +80,13 @@ def main():
  if a.action=='iterate':
   if not a.records or a.reference or a.model:parser.error('Supply --records measured_seed only')
   if a.zip:
-   if p.exists():parser.error('New source requires fresh work directory')
-   run('begin.py','start',p,'--zip',a.zip)
+   from ingest import load as load_original
+   if not (p/'structure.lock.json').exists():parser.error('Run start --source, observe, structure and seal separately before iterate')
+   if load_original(a.zip)[3]!=read(p/'input/input.json')['hash']:parser.error('Different source')
   from flow import run as optimize
   optimize(p,a.records,p/a.report,a.budget)
+  from quality_cycle import cycle
+  if cycle(p,p/a.report/'selected',a.budget,a.pixels)['status']!='checked':sys.exit(2)
   return
  if a.action=='savecheck':
   if not a.records or not a.model or a.model.suffix.lower()!='.bsg':parser.error('Supply --model input.bsg and matching --records folder')
@@ -67,6 +110,8 @@ def main():
   run('parts.py','scan',src,inv)
   inventory=read(inv/'inventory.json')
   inventory['workflow']=6
+  inventory['local_review']=1
+  inventory['feature_watch']=1
   write(inv/'inventory.json',inventory)
   info=read(p/'input/input.json')
   draft=[dict(name=name,select={'group':[i]}) for i,name in enumerate(info['groups'])]
@@ -76,10 +121,16 @@ def main():
    from feature_scan import scan as reference_scan
    from optics import raw_mesh
    from parts import digest as mesh_digest
-   ref=reference_scan(raw_mesh(p),pixels=max(240,a.pixels),key=a.seed)
+   from surface_priority import inspect as measure_surface
+   from hybridfit.codec import dump
+   original=raw_mesh(p)
+   guide=measure_surface(original)
+   guide.update(source=mesh_digest(src))
+   dump(p/'surface-source.json',guide)
+   ref=reference_scan(original,pixels=max(240,a.pixels),key=a.seed)
    ref.update(source=mesh_digest(src),model=None)
    write(p/'features-source.json',ref)
-   print('Inspect features-source.json before allocating the part budget.')
+   print('Inspect surface-source.json and features-source.json before allocating the part budget.')
   except ModuleNotFoundError as error:
    if not (error.name or '').startswith('embreex'):raise
    print('Reference depth scan pending. Install the ray backend and run feature_scan.py.')
@@ -116,7 +167,9 @@ def main():
   if report['status'] in ('review','rejected','candidate_needs_review'):sys.exit(2)
   return
  if a.action=='observe':
-  review('measure');return
+  review('measure')
+  print('Inspect atlas.html, complete structure and review. New projects: run profiles, inspect the images, study, budget, bind both protocols, seal and test local.')
+  return
  review('check')
  if a.action=='check':
   if (p/'interfaces.json').exists():
@@ -129,6 +182,12 @@ def main():
  if a.action=='residual':
   run('residual.py',p,a.model.parent,p/a.report,'--seed',a.seed)
   return
+ if a.action in ('hybrid','finish'):
+  import structure
+  structure.verify(p,a.budget)
+ if a.action=='finish':
+  from quality_cycle import require_pass
+  require_pass(p,a.model.parent)
  if a.action=='hybrid':
   from hybridfit.project import project
   project(p,a.model,p/a.report,a.budget,a.factor,a.tolerance)

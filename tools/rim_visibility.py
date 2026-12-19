@@ -58,7 +58,7 @@ def visible_walls(geo, records, samples=16):
                     row['witness'] = points.reshape(len(sel), samples, 3)[ids][seen[ids]][0]
                 edges[f'{key}/{edge}'] = row
         offset += len(mesh.faces)
-    return dict(edges=edges, unmapped=unmapped)
+    return dict(edges=edges, unmapped=unmapped, panel_count=len(geo))
 
 
 def compare(a, b):
@@ -72,6 +72,8 @@ def compare(a, b):
 def joins(report, groups):
     # Lock the complete edge set before fitting. No cancellation between joins.
     if not groups:
+        if all(report.get(k,{}).get('panel_count')==1 for k in ('before','after')):
+            return {}
         raise ValueError('Empty join list')
     checks = {}
     for name, edges in groups.items():

@@ -10,13 +10,13 @@ from parts import batches
 
 def choose(mapping, selection):
     # Intersection within a scope, unlike the union of selectors in a partition.
-    if not selection or set(selection) - {'group', 'material', 'piece', 'island', 'patch'}:
+    if not selection or set(selection) - {'group', 'material', 'piece', 'island', 'patch', 'face'}:
         raise ValueError('invalid detail selector')
     mask = np.ones(len(mapping['group']), dtype=bool)
     for key, ids in selection.items():
-        if key not in mapping:
+        if key != 'face' and key not in mapping:
             raise ValueError('rebuild the inventory for ' + key)
-        labels = mapping[key]
+        labels = np.arange(len(mask)) if key == 'face' else mapping[key]
         if not ids or set(ids) - set(np.unique(labels).tolist()):
             raise ValueError('empty or stale detail selector: ' + key)
         mask &= np.isin(labels, ids)
@@ -229,6 +229,12 @@ def coverage(cfg, units):
                 if key.split('_')[0] in row.get('prefixes',[]):
                     measured.add(units[key]['region'])
     issues = ['no local evidence:'+r['name'] for r in cfg['regions'] if r['primary'] and r['name'] not in measured]
+    # A lone sheet has no inter-sheet joins. Only waive explicitly inapplicable
+    # checks. Required source depth probes remain active for an aperture.
+    exempt=cfg.get('not_applicable',{})
+    if len(units)==1 and all(isinstance(exempt.get(k),str) and exempt[k].strip()
+                             for k in ('probes','sweeps','seams','continuous_strips','wall_regions')):
+        return issues
     if not cfg.get('probes') and not cfg.get('sweeps'):
         issues.append('no assembly probes or sweeps')
     if not any(cfg.get(k) for k in ('seams','continuous_strips','wall_regions')):

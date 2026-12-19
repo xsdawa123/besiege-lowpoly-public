@@ -55,11 +55,13 @@ def emit(folder, units, factor=2.5, layers=None):
     return g
 
 
-def draft(root, src, out):
+def draft(root, src, out, budget=150, *, local_only=False, part=None):
     # Only explicitly requested, trusted scripts outside the input archive.
     cfg = load(src / 'layout.json')
     if cfg['obj_hash'] != load(root / 'input/input.json')['hash']:
         raise ValueError('Different OBJ. Remeasure the source.')
+    import structure
+    ledger = structure.verify(root, budget, cfg=cfg)
     units, files = {}, {}
     for name in cfg['modules']:
         if not name.isidentifier():
@@ -73,7 +75,34 @@ def draft(root, src, out):
         if units.keys() & group.keys():
             raise ValueError('Duplicate skin name')
         units.update(group)
+    import local_review
+    if local_review.active(root):
+        if out.exists():raise FileExistsError(out)
+        if not local_only:structure.assign(ledger,units)
+        local_review.validate(root,ledger)
+        records={key:entry(sp,kind,[key]) for key,(sp,kind) in units.items()}
+        target=out if local_only else out.with_name(out.name+'.local')
+        if target.exists():raise FileExistsError(target)
+        local_review.stage(root,ledger,records,cfg['factor'],target,part)
+        if local_only:
+            print('Local geometry only:',target/'local-review.json')
+            return
+    elif local_only:
+        raise ValueError('Local checks require a fresh project')
+    structure.assign(ledger, units)
+    from feature_contract import protocol
+    main = load(protocol(root,'main'))
+    if 'light_windows' in main:
+        from curve_review import unplanned
+        from dataclasses import asdict
+        if main['light_windows'] != load(protocol(root,'fine')).get('light_windows'):
+            raise ValueError('Use the same light windows in both partitions')
+        omitted = unplanned({k:dict(spec=asdict(sp)) for k,(sp,_) in units.items()},main)
+        if omitted:
+            raise ValueError('Classify all shared solver edges before freezing: '+str(omitted))
+    structure.verify(root, budget, cfg=cfg)
     g = emit(out, units, cfg['factor'], layers_for(units, cfg) if 'layers' in cfg else None)
+    structure.replay(root, ledger, g, out)
     dump(out/'author.json', dict(obj=cfg['obj_hash'], modules=files))
     print(out, len(g), flush=True)
 
@@ -269,6 +298,18 @@ def audit(root, folder, protocol, out, budget=150, pixels=240, key='review', ref
     report = dict(input_hashes=frozen[:5], additional_hashes=frozen[5:], count=len(geo), seed=key, pixels=pixels,
                   regions={}, coverage=dict(faces=len(ids), groups=len(src['offsets'])-1, partitions=len(rows)))
     flags = report['flags'] = []
+    if load(root/'inventory/inventory.json').get('workflow',5)>=6:
+        import structure
+        ledger = structure.verify(root, budget)
+        structure.assign(ledger, geo)
+        from feature_contract import missing
+        flags.extend('missing check '+k for k in missing(cfg))
+        if cfg.get('workflow')!=6:
+            raise ValueError('Do not downgrade source workflow')
+        proof = folder/'landmarks.json'
+        if (not proof.exists() or load(proof)['lock']!=digest(root/'structure.lock.json')
+                or load(proof)['preview']!=frozen[2]):
+            flags.append('stale or missing structural replay')
     report.update(source=cfg['obj_hash'], geometry_hash=digest(root/'input/mesh.npz'),
                   limits=dict(overall=.97, primary=.95, distance=np.max(obj.extents)*.003,
                               normal_degrees=1.5, budget=budget))
@@ -298,6 +339,35 @@ def audit(root, folder, protocol, out, budget=150, pixels=240, key='review', ref
             if a not in geo or b not in geo or (frozenset([a,b]) in edges) != (mode=='join'):
                 flags.append(mode+' '+a+' '+b)
     out.mkdir(exist_ok=False)
+    if 'light_windows' in cfg:
+        from curve_review import run as curve_review, split_display
+        welded = curve_review(root,obj,dst,cfg)
+        dump(out/'light-welded.json',welded)
+        transitions = curve_review(root,obj,split_display(geo,data['records']),cfg)
+        transitions['candidate'] = 'separate sheet and wall normals, mesh proxy'
+        report['normal_sensitivity'] = sorted(set(welded['review']) ^ set(transitions['review']))
+        if report['normal_sensitivity']:
+            flags.append('review lighting sensitivity to wall normals')
+        dump(out/'light-lines.json',transitions)
+        report['light_review'] = transitions['review']
+        flags.extend('light transition '+name for name in transitions['review'])
+    if load(root/'inventory/inventory.json').get('workflow',5)>=6:
+        import local_review
+        if local_review.active(root):
+            local = local_review.run(root,ledger,geo,assembly=True)
+            dump(out/'local-review.json',local)
+            report['local_failures'] = local['failed']
+            flags.extend('local feature '+name for name in local['failed'])
+        report['landmarks'] = structure.replay(root, ledger, geo, out, folder/'all.glb')
+        flags.extend(load(out/'landmarks.json')['issues'])
+        if baseline:
+            prior = load(baseline/'landmarks.json')
+            if prior['lock']!=digest(root/'structure.lock.json') or prior['preview']!=digest(baseline/'all.glb'):
+                raise ValueError('Stale baseline feature measurements')
+            for old,new in zip(prior['parts'],report['landmarks'],strict=True):
+                for a,b in zip(old['features'],new['features'],strict=True):
+                    if a['name']!=b['name'] or (not a['failed'] and b['failed']):
+                        flags.append('lost feature '+new['name']+' / '+b['name'])
     if saved is not None:
         scene = tr.Scene()
         for key_name,mesh in geo.items():
@@ -441,12 +511,25 @@ def audit(root, folder, protocol, out, budget=150, pixels=240, key='review', ref
     report['flowlines']['shading']={k:(len(v) if isinstance(v,list) else v) for k,v in light.items()}
     if light['jumps'] or light['interruptions'] or (len(geo)>1 and not light['paired']):
         flags.append('visible skin boundaries need review')
-    if scan['risks'] or scan['folds'] or not scan['comparable']:
+    if scan['risks'] or scan['folds'] or (len(geo)>1 and not scan['comparable']):
         flags.append('surface transitions need review')
     for field in ('probes','seams','sweeps'):
         for i,v in enumerate(report[field]):
             if v['failed']:
                 flags.append(field+' '+str(i))
+    if report['workflow'] == 6:
+        from surface_priority import inspect, queue
+        surface = inspect(obj,geo,prior_geo,(ids,[r['name'] for r in rows]),key)
+        surface.update(source=report['geometry_hash'], model=local['model'], seed=key, frozen=frozen)
+        actions = queue(surface,scan,report)
+        state = surface['summary']['status']
+        if state != 'no_trigger':
+            flags.append('surface_priority '+state)
+        dump(out/'surface.json',surface)
+        dump(out/'repair_order.json',actions)
+        report['surface'] = dict(surface['summary'],sha256=digest(out/'surface.json'),
+                                 order_sha256=digest(out/'repair_order.json'))
+        print('Surface review',state,'see repair_order.json',flush=True)
     if report['geometry_hash'] != digest(root/'input/mesh.npz'):
         raise ValueError('Input changed during evaluation')
     if reference is not None:

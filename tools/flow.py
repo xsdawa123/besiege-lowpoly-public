@@ -1,3 +1,4 @@
+# Besiege LowPoly | Copyright (c) 2026 xsd
 """New-build loop. Inputs: original mesh and a measured AI blockout. Never reads a reference."""
 from pathlib import Path
 import numpy as np,sys,copy,hashlib,itertools,os
@@ -77,9 +78,12 @@ def export(folder,data,labels,groups):
     drift=write_records(folder,rec,f)
     geo=dict(zip(*readback(folder)[::-1],strict=True))
     scene=tr.Scene()
-    for k,m in geo.items():scene.add_geometry(m,node_name=k,geom_name=k)
+    layers={k:labels[k]['layer'] for k in geo}
+    for layer in sorted(set(layers.values())):
+        scene.graph.update(frame_to='layer.'+layer,frame_from=scene.graph.base_frame,matrix=np.eye(4))
+    for k,m in geo.items():scene.add_geometry(m,node_name=k,geom_name=k,parent_node_name='layer.'+layers[k])
     scene.export(folder/'all.glb')
-    save=load(folder/'skins.json');save['glb_sha256']=digest(folder/'all.glb');dump(folder/'skins.json',save)
+    save=load(folder/'skins.json');save['layers']=layers;save['glb_sha256']=digest(folder/'all.glb');dump(folder/'skins.json',save)
     dump(folder/'units.json',[dict(labels[k],kind=rec[k]['kind']) for k in rec])
     dump(folder/'plan.json',[dict(name=k,select=dict(group=v),units=[n for n in geo if labels[n]['role']==k]) for k,v in groups.items()])
     graph=component_graph(geo)
@@ -125,8 +129,10 @@ def run(p,src,out,budget=150):
         return iterate(p,src,out,budget)
 
 def iterate(p,src,out,budget):
-    out.mkdir(exist_ok=False)
+    import structure
     cfg=load(src/'layout.json')
+    ledger=structure.verify(p,budget,cfg=cfg)
+    if out.exists():raise FileExistsError(out)
     if load(p/'input/input.json')['hash']!=cfg['obj_hash']:raise ValueError('measure a new authoring plan for this source')
     if not cfg.get('probes'):raise ValueError('register source aperture or feature probes')
     manifest={str(f):digest(f) for f in [p/'input/mesh.npz',src/'layout.json',*[src/(s+'.py') for s in cfg['modules']]]}
@@ -140,6 +146,16 @@ def iterate(p,src,out,budget):
     report=dict(inputs=manifest,steps=[],status='incomplete');steps=report['steps']
     data,labels,groups=author(p,src,cfg)
     if len(data['records'])>budget:raise ValueError('skin budget '+str(len(data['records'])))
+    structure.assign(ledger,labels)
+    structure.verify(p,budget,cfg=cfg)
+    import local_review
+    if local_review.active(p):
+        local_review.validate(p,ledger)
+        from tempfile import mkdtemp
+        report_path=Path(mkdtemp(prefix=out.name+'.local-',dir=out.parent))
+        local_review.stage(p,ledger,data['records'],data['game_units_per_source'],report_path)
+        report['local_review']=report_path.name
+    out.mkdir(exist_ok=False)
     base,info=export(out/'base',data,labels,groups)
     steps.append(dict(stage='readback',**info));log(out,report)
     focus=cfg['focus'];ref=raw_mesh(p,groups[focus])
@@ -318,6 +334,8 @@ def iterate(p,src,out,budget):
         raise ValueError('No eligible result. See history.json')
     _,name,chosen=min(opts,key=lambda t:t[0])
     geo,end=export(out/'selected',chosen,labels,groups)
+    structure.replay(p,ledger,geo,out/'selected')
+    report['feature_issues']=load(out/'selected/landmarks.json')['issues']
     final=state(arcs(chosen)[0],geo,ref,roof)
     check_region(arcs(chosen)[0],geo,final)
     if 'running_gear' in cfg:
