@@ -30,6 +30,8 @@ python run_flow.py work/fresh source.zip seed
 
 输出模型在 `work/fresh/run/selected/all.glb`。完整示例见 [IS-3 V4 案例](cases/is3-v4/README.md)和[实测记录](cases/is3-v4/验收记录.md)。原始模型须自备。旧存档复核另见[回放说明](曲面存档回放.md)。
 
+开工与返修请用[分件建模与返修决策](分件建模与返修决策.md)，按单件、整组、邻件装回和整机逐层检查。独立首稿冻结后再读[Zerouno 全程复盘](Zerouno全程复盘.md)，其中保留失败记录和未解决的偏差。
+
 ## 直接让 AI 开工
 
 ### 准备工作区和原模

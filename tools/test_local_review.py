@@ -88,6 +88,18 @@ class Local(unittest.TestCase):
         for folder in ['main','fine']:
             write(root/folder/'protocol.json',dict(feature_units={'tile':{'lip':['tile_0']}},seams=[]))
 
+    def test_inspect_reversed_cell_before_assembly(self):
+        from local_review import panel_folds
+        rec={'tile':entry(self.sp,'prism4',[])}
+        m=sample(self.sp,3)
+        self.assertFalse(panel_folds({'tile':m},rec))
+        w,h=rec['tile']['grid']
+        layers=m.vertices.reshape(2,h+1,w+1,3)
+        layers[:,0,0]=2*layers[:,1,1]-layers[:,0,0]
+        r=panel_folds({'tile':m},rec)
+        self.assertGreater(r['tile']['count'],0)
+        self.assertEqual(len(r['tile']['point']),3)
+
     def test_replay_and_rejection(self):
         validate(self.root,self.ledger)
         records={'tile_0':entry(self.sp,'prism4',[])}
@@ -97,6 +109,21 @@ class Local(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Repair before assembly'):
             stage(self.root,self.ledger,{'tile_0':entry(bad,'prism4',[])},3,self.root/'bad')
         self.assertFalse((self.root/'bad/all.glb').exists())
+
+    def test_context_before_local_clear(self):
+        inv=self.root/'inventory/inventory.json'
+        write(inv,dict(read(inv),feature_watch=1))
+        moved=prism([[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[0,0,.1],3)
+        dest=self.root/'blocked'
+        with self.assertRaisesRegex(ValueError,'Repair before assembly'):
+            stage(self.root,self.ledger,{'tile_0':entry(moved,'prism4',[])},3,dest)
+        result=read(dest/'local-review.json')
+        self.assertEqual(result['scope'],'local_with_context')
+        self.assertGreater(result['context_diagnostics']['deep'],0)
+        self.assertTrue(read(dest/'context.json')['diagnostic_only'])
+        self.assertFalse((dest/'all.glb').exists())
+        stage(self.root,self.ledger,{'tile_0':entry(self.sp,'prism4',[])},3,self.root/'one','tile')
+        self.assertFalse((self.root/'one/context.json').exists())
 
     def test_disconnected_and_untraced(self):
         self.row['anchors']['c']=[1,2]

@@ -44,7 +44,13 @@ def run(root,src,dst,cfg):
         if digest(p)!=sha:raise ValueError('Source corner normals changed')
         src=corner_mesh(src,np.load(p,allow_pickle=False))
     rows=evaluate(src,dst,cfg['light_windows'])
+    # A one-crossing contract can fail even on an exact copy of a multilayer source.
+    # Preserve all original flags. The control distinguishes this from a new mismatch.
+    control=evaluate(src,src,cfg['light_windows'])
+    ambiguous={k:v['review'] for k,v in control.items() if v['review']}
     return dict(source='corner' if sha else 'recomputed proxy',candidate='per-piece mesh proxy',
+                reference_self_review=ambiguous,
+                candidate_only=[k for k,v in rows.items() if v['review'] and k not in ambiguous],
                 review=[k for k,v in rows.items() if v['review']],windows=rows)
 
 

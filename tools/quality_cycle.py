@@ -106,7 +106,7 @@ def propose(root, folder, dest, cfg, mode, ledger, key):
     locked = set(cfg.get('locked_panels',[]))
     if locked-set(rec):
         raise ValueError('Check locked panel names')
-    if not islands or not set(islands)-locked:
+    if mode!='profiles' and (not islands or not set(islands)-locked):
         return dict(reason='No eligible continuous group. Rebuild the measured interfaces in the author script.')
     # A solver may change other edges incident to these vertices. Never silently include
     # an unregistered seam between two panels just because their coordinates coincide.
@@ -123,13 +123,63 @@ def propose(root, folder, dest, cfg, mode, ledger, key):
     specs = {k:Spec(**r['spec']) for k,r in rec.items()}
     scale = data['game_units_per_source']
     args = (specs,geo,islands,locked.intersection(islands),scale)
-    if mode=='wrap':
+    if mode=='profiles':
+        from surface_search import propose as search
+        proposed,detail=search(root,specs,geo,rec,cfg,scale,key)
+        islands={k:'free' for k in cfg['repair_panels']}
+    elif mode in ('tangent','tangent_outline'):
+        from tangent_fit import propose as tangent_proposal
+        from shared_edges import propagate
+        try:
+            proposed,detail=tangent_proposal(specs,cfg['seams'],locked,scale)
+        except ImportError as error:
+            return dict(reason='Missing tangent solver dependency: '+str(error))
+        if mode=='tangent_outline':
+            # Keep solved control networks fixed while recovering the silhouette on
+            # separately authorized sheets. Same aperture and design checks on replay.
+            from hybridfit.codec import sample
+            groups=cfg.get('outline_groups',{})
+            if not groups or not isinstance(groups,dict) or set(groups)-set(specs) or set(groups)&set(islands):
+                raise ValueError('Declare separate outline_groups by panel before solving')
+            if not all(isinstance(g,str) and g.strip() for g in groups.values()):
+                raise ValueError('Missing rigid group for outline adjustment')
+            if not read(root/'inventory/inventory.json').get('feature_watch'):
+                raise ValueError('Outline recovery needs source ownership')
+            _,ids,_,_=structure.source(root)
+            assigned=structure.assign(ledger,geo)
+            labels={k:i for i,r in enumerate(ledger) for k in assigned[r['name']]}
+            free={k:('outline',v) for k,v in groups.items()}
+            islands.update(free)
+            pinned=set(islands)-set(free) | (locked & set(free))
+            meshes={k:sample(v,scale) for k,v in proposed.items()}
+            trial=fit(raw_mesh(root),proposed,meshes,islands,pinned,scale,seed=key,ownership=(ids,labels),
+                      pixels=480,limit=.005,reach=.009,coupling=20,outline_weight=32.)
+            if trial is None:
+                return dict(reason='No non-folding silhouette recovery')
+            proposed,outline=trial
+            detail=dict(tangent=detail,outline=outline,training_seed=key)
+    elif mode=='wrap':
         proposed,detail = wrap_edges(*args)
     else:
-        trial = fit(raw_mesh(root),*args,seed=key)
+        ownership=None
+        if read(root/'inventory/inventory.json').get('feature_watch'):
+            _,ids,_,_=structure.source(root)
+            assigned=structure.assign(ledger,geo)
+            labels={k:i for i,r in enumerate(ledger) for k in assigned[r['name']]}
+            ownership=(ids,labels)
+        trial = fit(raw_mesh(root),*args,seed=key,ownership=ownership,
+                    outline_weight=8. if mode=='outline' else 0.)
         if trial is None:
             return dict(reason='No non-folding fit')
         proposed,detail = trial
+    if mode in ('tangent','tangent_outline'):
+        followers=set(cfg.get('edge_followers',[]))
+        if followers & locked:raise ValueError('Locked follower')
+        proposed=propagate(specs,proposed,set(islands),followers)
+        islands.update({k:'follow' for k in followers})
+    from shared_edges import broken,unapproved
+    lost=unapproved(broken(specs,proposed),cfg,mode)
+    if lost:return dict(reason='Shared boundary would split',lost=lost)
     changes = [k for k,s in proposed.items() if not all(
         np.array_equal(getattr(s,x),getattr(specs[k],x)) for x in ('nodes','mids'))]
     if not changes:
@@ -157,6 +207,11 @@ def certify(root, candidate, out, history, pixels, budget, ledger, mode):
     elif history:
         _,original = snapshot(root/history['base'])
         problems.extend(inspect_design(original,cfg)[2])
+    if history:
+        from shared_edges import contract,unapproved
+        shared=contract(snapshot(root/history['base'])[1],records)
+        dump(out/'edge-contract.json',shared)
+        if unapproved(shared['lost'],cfg,mode):problems.append('Lost original common edges')
     if history and protected(root,root/history['base'])!=history['frozen']:
         raise ValueError('Frozen baseline changed')
     fresh = secrets.token_hex(12)
@@ -178,6 +233,49 @@ def certify(root, candidate, out, history, pixels, budget, ledger, mode):
         reports.append(report)
         problems.extend(tag+' '+msg for msg in reasons(report,settings))
         plans.setdefault(tag,str(dest.relative_to(root)))
+    if history and cfg.get('corner_normals_sha256'):
+        from normal_trials import stripe_replay
+        from curve_review import corner_mesh
+        from optics import raw_mesh
+        path=root/'input/corner_normals.npy'
+        if digest(path)!=cfg['corner_normals_sha256']:raise ValueError('Stale reference normals')
+        surface=corner_mesh(raw_mesh(root),np.load(path,allow_pickle=False))
+        past,past_records=snapshot(before)
+        for side,folder in [('baseline',root/history['reports']['main']),('candidate',root/plans['main'])]:
+            probes=read(folder/'flowlines.json')['shading']['jumps']
+            strips=stripe_replay(surface,past,past_records,geo,records,probes)
+            dump(out/(side+'-stripes.json'),strips)
+            if strips['regressed'] or strips['unverified']:
+                problems.append(side+' lighting changed or unverified')
+    # Keep the same source datums across trials, including zones where no
+    # candidate seam was detected. Report independent losses per region.
+    if cfg.get('detail_checks'):
+        import part_relief
+        from optics import raw_mesh
+        prior_geo=snapshot(before)[0] if before else None
+        groups_report=part_relief.survey(root,raw_mesh(root),geo,cfg,prior_geo)
+        dump(out/'part-relief.json',groups_report)
+        # The isolated mesh can expose deliberate truncations behind a neighbour.
+        # Require source datums to adjudicate these, not a zero count on hidden faces.
+        review_names=part_relief.issues(groups_report)
+        dump(out/'part-review.json',review_names)
+        for name,record in groups_report.items():
+            if 'unverified' in record:problems.append('unverified relief '+name)
+        if review_names and not cfg.get('relief_windows'):
+            problems.append('inspect isolated relief findings and record assembled relief windows')
+    if cfg.get('relief_windows'):
+        from relief_sections import review
+        from optics import raw_mesh
+        import trimesh as tr
+        older=snapshot(before)[0] if before else None
+        survey,issues=review(raw_mesh(root),tr.util.concatenate(list(geo.values())),cfg['relief_windows'],older)
+        dump(out/'relief.json',survey)
+        problems.extend('relief '+key+' '+str(v) for key,v in issues.items())
+        if cfg.get('corner_normals_sha256'):
+            from fixed_light import checkpoint
+            fields,flags=checkpoint(root,cfg,geo,records,before)
+            dump(out/'fixed-light.json',fields)
+            problems.extend('fixed-light '+name+' '+str(v) for name,v in flags.items())
     walls = rim_visibility.run(before or candidate,candidate,16)
     walls['joins'] = rim_visibility.joins(walls,groups)
     dump(out/'walls.json',walls)
@@ -196,7 +294,9 @@ def certify(root, candidate, out, history, pixels, budget, ledger, mode):
             trials = [(r['seed'],r['pixels'],r['pairs'],r['phases'],r['fan']) for r in old]
             if not trials:
                 trials = [(schedule[0 if tag=='main' else 1][1],pixels,6,1,1)]
-            for args in trials+[(fresh,pixels,6,1,1)]:
+            if tag=='main':
+                trials.append((digest(root/'input/mesh.npz')+'/postflight',max(512,pixels),8,1,2))
+            for args in dict.fromkeys(trials+[(fresh,pixels,6,1,1)]):
                 seed,size,pairs,phases,fan = args
                 g = contour_guard.run(root,path,before,candidate,size,pairs,seed,phases,fan)
                 guards.append(g)
@@ -215,6 +315,8 @@ def certify(root, candidate, out, history, pixels, budget, ledger, mode):
     for idx,report in enumerate(reports):
         steps = dict(report=f'{idx:03d}-{schedule[idx][0]}', seed=report['seed'],
                      seams=[s for s in report['seams'] if s['failed']],
+                     light_windows=report.get('light_review',[]),
+                     surface=report.get('flowlines',{}),
                      landmarks=[r for r in report.get('landmarks',[])
                                 if any(f['failed'] for f in r['features'])],
                      local_losses=report['direction_losses'],
@@ -258,7 +360,12 @@ def cycle(root, candidate, budget, pixels):
     log = dict(status='incomplete',attempts=[])
     dump(out/'result.json',log)
     settings = read(protocol(root,'main'))
-    for mode in ('author','wrap','fit'):
+    modes=['author','tangent','wrap','fit','outline']
+    if settings.get('outline_groups'):
+        modes.insert(2,'tangent_outline')
+    if settings.get('repair_panels'):
+        modes.insert(1,'profiles')
+    for mode in modes:
         dest = candidate if mode=='author' else out/mode
         attempt = dict(mode=mode, status='pending')
         log['attempts'].append(attempt)

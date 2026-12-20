@@ -13,6 +13,20 @@ def patch(x,z=0.):
 
 
 class Network(unittest.TestCase):
+    def test_occluder_does_not_teach_the_back_wall(self):
+        from skin_network import observations
+        g={'front':sample(patch(0,.02))}
+        src=tr.util.concatenate([sample(patch(0,.021)),sample(patch(2,.021))])
+        groups=np.repeat([1,2],len(g['front'].faces))
+        def trial(key):
+            return observations(src,g,'test',52,.01,ownership=(groups,{'front':key}))
+        good,visible=trial(1)
+        wrong,other=trial(2)
+        self.assertGreater(len(good),10)
+        self.assertEqual(visible,other)
+        self.assertEqual(len(wrong),0)
+        with self.assertRaises(ValueError):trial(3)
+
     def test_interpolation(self):
         B=basis(10,8)
         self.assertTrue(np.allclose(B.sum(1),1))

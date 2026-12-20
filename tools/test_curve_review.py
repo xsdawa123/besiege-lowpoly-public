@@ -11,6 +11,15 @@ class Checks(unittest.TestCase):
         src=corner_mesh(a,a.vertex_normals[a.faces])
         check=lambda b:evaluate(src,b,w)['patch']['review']
         self.assertFalse(check(a))
+        from curve_review import run
+        cfg=dict(light_windows=w)
+        result=run(None,src,hood(.125),cfg)
+        self.assertEqual(result['candidate_only'],['patch'])
+        shifted=hood().apply_translation([0,4,0])
+        result=run(None,shifted,shifted,cfg)
+        self.assertIn('patch',result['reference_self_review'])
+        self.assertIn('patch',result['review'])
+        self.assertFalse(result['candidate_only'])
         self.assertTrue(check(hood(.125)))
         self.assertTrue(check(hood().apply_translation([0,4,0])))
         w[0]['window']['lights']=[[0,1,0],[0,2,0]]

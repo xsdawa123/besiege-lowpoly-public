@@ -8,7 +8,7 @@ def run(file,*args):
  subprocess.run([sys.executable,str(tools/file),*map(str,args)],check=True)
 def main():
  parser=argparse.ArgumentParser()
- parser.add_argument('action',choices=['start','structure','profiles','study','budget','seal','local','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','iterate','draft','audit'])
+ parser.add_argument('action',choices=['start','structure','profiles','study','budget','seal','local','observe','compare','check','finish','inspect','hybrid','residual','seams','relief','recover','savecheck','surface','surface-trial','iterate','draft','audit'])
  parser.add_argument('project',type=Path)
  parser.add_argument('--zip','--source',dest='zip',type=Path)
  parser.add_argument('--baseline',type=Path,help='Frozen draft folder for per-direction audit')
@@ -26,6 +26,20 @@ def main():
  a=parser.parse_args();p=a.project
  if Path(a.report).name!=a.report or a.report in ['.','..','source','input','inventory','']:parser.error('Use a fresh candidate folder name')
  src=p/'input/mesh.npz';inv=p/'inventory';plan=p/'plan.json'
+ if a.action=='surface-trial':
+  if not a.records or a.baseline or a.save or a.reference or a.model:parser.error('Supply current decoded --records as the baseline')
+  from surface_search import trial
+  result=trial(p,a.records,p/a.report,a.pixels)
+  print('Diagnostic proposal only',p/a.report/'proposal.json')
+  if not result or result['needs_review']:sys.exit(2)
+  return
+ if a.action=='surface':
+  if not a.records or a.save or a.reference or a.model:parser.error('Supply decoded --records and optional --baseline')
+  from surface_checkpoint import resume
+  result=resume(p,a.records,p/a.report,a.baseline,a.pixels)
+  print('Diagnostic only',p/a.report/'summary.json')
+  if result['needs_review']:sys.exit(2)
+  return
  if (a.baseline or a.save) and a.action!='audit':parser.error('--baseline and --save require audit')
  if a.save and a.baseline:parser.error('Compare revisions and save drift in separate reports')
  if a.part and a.action!='local':parser.error('--part is only for local checks')

@@ -51,7 +51,17 @@ def registry(specs, islands, locked):
     return mapping,np.array(limits),fixed,tie
 
 
-def observations(src,geo,seed,pixels,reach):
+def observations(src,geo,seed,pixels,reach,*,ownership=None):
+    # Both meshes stay in the rays. Reject a correspondence across different
+    # functional leaves instead of pulling a buried wall towards its occluder.
+    if ownership is not None:
+        faces,nodes=ownership
+        faces=np.asarray(faces)
+        if faces.shape!=(len(src.faces),) or set(nodes)!=set(geo):
+            raise ValueError('Require one owner per source triangle and skin')
+        labels=np.asarray([nodes[k] for k in geo])
+        if labels.ndim!=1 or not set(labels.tolist())<=set(faces.tolist()):
+            raise ValueError('Unknown part in skin map')
     mesh=tr.util.concatenate(list(geo.values()))
     owners=np.repeat(np.arange(len(geo)),[len(m.faces)for m in geo.values()])
     offsets=np.cumsum([0]+[len(m.faces)for m in geo.values()])
@@ -73,13 +83,65 @@ def observations(src,geo,seed,pixels,reach):
         diff=(b[ok]-a[ok])*incidence
         w=agree**4*abs(incidence)/(1+(diff/(reach*.32))**2)
         ids=owners[j]
+        if ownership is not None:
+            use&=faces[i]==labels[ids]
         # Count every first-hit ray, even if it is too far from the reference to fit.
         count+=np.bincount(owners[all_faces[all_faces>=0]],minlength=len(count))
         paired.append(np.column_stack((ids,j-offsets[ids],n,diff,w))[use])
     return np.vstack(paired),dict(zip(geo,count.tolist()))
 
 
-def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,reach=.015,coupling=8.):
+def border_pairs(a,b,shape,step,reach):
+    """Match occupied-side silhouette pixels. Keep correct borders as zero displacement anchors."""
+    from scipy.ndimage import binary_erosion, distance_transform_edt
+    if not (np.isfinite([step,reach]).all() and min(step,reach)>0):
+        raise ValueError('Positive scale and distance required')
+    def outline(ids):
+        mask=np.asarray(ids).reshape(shape)>=0
+        return mask&~binary_erosion(mask,border_value=1)
+    ref,cur=outline(a),outline(b)
+    if not ref.any() or not cur.any():
+        return np.empty(0,int),np.empty(0,int)
+    dist,loc=distance_transform_edt(~ref,return_indices=True)
+    take=np.where(cur&(dist*step<=reach))
+    return np.ravel_multi_index(take,shape),np.ravel_multi_index(tuple(loc[:,take[0],take[1]]),shape)
+
+
+def silhouette_samples(src,geo,seed,pixels,reach,*,ownership=None):
+    """Optional image-plane constraints for the same graph as first-hit fitting.
+    Never move a contour onto a neighbouring leaf. Use an independent view set for acceptance.
+    """
+    mesh=tr.util.concatenate(list(geo.values()))
+    owners=np.repeat(np.arange(len(geo)),[len(m.faces) for m in geo.values()])
+    offsets=np.cumsum([0]+[len(m.faces) for m in geo.values()])
+    axes,_=frame(src.triangles)
+    ta,tb=engine(src),engine(mesh)
+    if ownership is not None:
+        faces,nodes=ownership
+        labels=np.asarray([nodes[k] for k in geo])
+    blocks=[]
+    # A contour may project from a side wall. Map that wall to its adjacent control vertices.
+    for eye in np.vstack((axes,-axes,sphere(26,seed+'/training')@axes)):
+        o,d,shape=project(src.bounds,eye,pixels,2*max(src.scale,mesh.scale))
+        if min(shape)<2:continue
+        i,j=ta.intersects_first(o,d),tb.intersects_first(o,d)
+        u=o[1]-o[0];v=o[shape[1]]-o[0]
+        step=np.linalg.norm(u)
+        here,there=border_pairs(i,j,shape,step,reach)
+        if not len(here):continue
+        ids=owners[j[here]]
+        if ownership is not None:
+            keep=faces[i[there]]==labels[ids]
+            here,there,ids=here[keep],there[keep],ids[keep]
+        delta=o[there]-o[here]
+        weights=1/(1+(np.linalg.norm(delta,axis=1)/(.55*reach))**2)
+        for axis in (u/step,v/step):
+            blocks.append(np.column_stack((ids,j[here]-offsets[ids],np.broadcast_to(axis,delta.shape),
+                                           delta@axis,weights)))
+    return np.vstack(blocks) if blocks else np.empty((0,7))
+
+
+def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,reach=.015,coupling=8.,*,ownership=None,outline_weight=0.):
     """Geometry and observations in source units. Control displacements in machine units.
     limit and reach are fractions of the source bounding diagonal.
     """
@@ -88,7 +150,12 @@ def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,
             or set(locked)-set(islands)):
         raise ValueError('Invalid control group or trust radius')
     slots,caps,freeze,ties=registry(specs,islands,locked)
-    values,visible=observations(src,geo,seed,pixels,reach*src.scale)
+    values,visible=observations(src,geo,seed,pixels,reach*src.scale,ownership=ownership)
+    if not np.isfinite(outline_weight) or outline_weight<0:
+        raise ValueError('Invalid outline weighting')
+    border=None
+    if outline_weight:
+        border=silhouette_samples(src,geo,seed,pixels,reach*src.scale,ownership=ownership)
     count=len(caps)
     bound=limit*src.scale*scale
     # Use assembled first hits. A buried part cannot borrow evidence from its neighbour.
@@ -107,6 +174,10 @@ def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,
         hits=values[values[:,0]==i]
         hits=hits[hits[:,1]<4*panel.width*panel.height]
         supports[k]=len(hits)
+        if border is not None:
+            extra=border[border[:,0]==i].copy()
+            extra[:,6]*=outline_weight
+            hits=np.vstack([hits,extra])
         if len(hits)<16:
             continue
         # First-order patch displacement integrated at the rendered triangles.
@@ -114,7 +185,7 @@ def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,
         a=B[m.faces[hits[:,1].astype(int)]%len(B)].mean(1)
         design=(a[:,:,None]*hits[:,None,2:5]).reshape(len(a),24)
         target=scale*hits[:,5]
-        weight=hits[:,6]*min(1.,360/len(hits))
+        weight=hits[:,6]*min(1.,360/max(1,supports[k]))
         idx=(3*slots[k][:,None]+np.arange(3)).ravel()
         add(idx,(design.T*weight)@design)
         np.add.at(rhs,idx,(design.T*weight)@target)
@@ -153,7 +224,7 @@ def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,
             step[c]=.5*(step[a]+step[b])
     # Backtrack all incident controls together. Do not tear a shared edge when one face folds.
     def trial(s):
-        result={}
+        result={};rejected=set()
         for k,ix in slots.items():
             if k in locked or np.max(abs(s[ix]))<1.e-10:
                 continue
@@ -165,16 +236,31 @@ def fit(src,specs,geo,islands,locked,scale,seed='surface',pixels=212,limit=.004,
                 g=sample(fixed,scale)
                 if g.volume<0:g.invert()
                 if not g.is_volume or orientation(g,[u.width,u.height]):
-                    return None
+                    rejected.add(k);continue
             except (ValueError,AssertionError):
-                return None
+                rejected.add(k);continue
             result[k]=fixed
-        return result
+        return result,rejected
+    # Lock the entire offending sheet including controls shared with neighbours.
+    # Retry all sheets and reduce the step only if collateral damage propagates.
+    initial=step.copy()
     for gain in (1.,.65,.36,.16,0.):
-        changed=trial(gain*step)
-        if changed is not None:
+        step=initial.copy()
+        frozen=set(freeze)
+        rejected=set()
+        for attempt in range(4):
+            changed,bad=trial(gain*step)
+            if not bad:break
+            rejected.update(bad)
+            for key in bad:frozen.update(slots[key])
+            step[list(frozen)]=0.
+            for c,a,b,straight in ties:
+                if straight and c not in frozen:
+                    step[c]=.5*(step[a]+step[b])
+        if not bad and (changed or gain==0):
             return {**specs,**changed},dict(scale=scale,seed=seed,views=20,matched=len(values),
-                first_hits=visible,support=supports,control_points=count,locked_points=len(freeze),
+                contour_constraints=0 if border is None else len(border),
+                first_hits=visible,support=supports,control_points=count,locked_points=len(frozen),rejected=sorted(rejected),
                 shared_slots=len(slots)*8-count,changed=len(changed),gain=gain,
                 peak=float(np.linalg.norm(step,axis=1).max()*gain/scale))
 

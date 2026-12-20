@@ -349,6 +349,17 @@ def run(root,ledger,geo,only=None,assembly=False):
                 assembly=assembly,only=only,results=results)
 
 
+def panel_folds(geo,records):
+    """Positive enclosed volume can hide a reversed cell at the end of a strip."""
+    from flowlines import orientation
+    issues={}
+    for key,m in geo.items():
+        fold=orientation(m,records[key]['grid'])
+        if fold:
+            issues[key]=dict(count=fold['count'],point=fold['point'].tolist())
+    return issues
+
+
 def stage(root,ledger,records,factor,dest,only=None):
     from hybridfit.codec import write_records
     from residual import readback
@@ -358,19 +369,38 @@ def stage(root,ledger,records,factor,dest,only=None):
         path=Path(temp)
         write_records(path,records,factor)
         geo=dict(zip(*readback(path)[::-1],strict=True))
-        result=run(root,ledger,geo,only)
+        # Use the complete readback as occluders even if isolated geometry fails.
+        complete=only is None and read(root/'inventory/inventory.json').get('feature_watch')==1
+        result=run(root,ledger,geo,only,assembly=complete)
+        result['scope']='local_with_context' if complete else 'local_only'
+        result['folds']=panel_folds(geo,records)
+        for key in result['folds']:
+            result['status']='needs_local_repair'
+            result['failed'].append(key+' / reversed cell')
     if not only:
         missing=unplanned(records,read(root/'main/protocol.json'))
         if missing:
             result.update(status='needs_local_repair',unplanned=missing)
     dest.mkdir(exist_ok=True)
     from hybridfit.codec import dump
+    if complete:
+        from context_review import scan
+        _,ids,tri,_=source(root)
+        result['context_diagnostics']=scan(tri,ids,[r['name'] for r in ledger],geo,dest)
     result['silhouettes']=silhouettes(root,ledger,geo,only,dest)
     for name,stats in result['silhouettes'].items():
         if stats['failed']:
             result['failed'].append(name+' / silhouette')
             result['status']='needs_local_repair'
     dump(dest/'local-review.json',result)
+    # Finish independent measurements even if feature windows already require repair.
+    # Never assemble an incomplete selection, or authorize a diagnostic candidate.
+    if only is None:
+        from surface_checkpoint import run as surface_check
+        cfg=read(root/'main/protocol.json')
+        report=surface_check(root,geo,records,factor,dest/'surface',cfg)
+        result['surface_checks']=report['checks']
+        dump(dest/'local-review.json',result)
     if result['status']!='local_clear':
         raise ValueError('Repair before assembly: '+str(dest/'local-review.json'))
 
