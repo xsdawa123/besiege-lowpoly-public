@@ -2,6 +2,8 @@
 
 **项目作者 · [xsd](https://github.com/xsdawa123/besiege-lowpoly-public)**　｜　[下载完整 ZIP](https://github.com/xsdawa123/besiege-lowpoly-public/archive/refs/heads/main.zip)　｜　[使用条款](LICENSE)　｜　[引用信息](CITATION.cff)
 
+**[汽车 OBJ 蒙皮 · 新会话从这里开始](car_skin/README.md)**　含可直接复制的任务提示、55 件练习车、截面测量、单片窗拟合、BSG 回读与同机位对照。
+
 把车辆、飞机、舰船等模型的原始网格交给能读写本地文件、执行命令和查看图片的 AI。AI 负责识别部件、量取棱线、编写建模脚本并根据对比结果返修。工具负责扫描网格、拟合蒙皮、生成同机位对照图和检查装配。**第一轮先看模型，确认外形后再单独处理游戏存档。**
 
 > **模型适配说明**　本项目的生成测试以 GPT-6.3 为准。如需适配其他模型，请自行调整提示词、工具调用方式和流程参数，并重新验证生成结果。
