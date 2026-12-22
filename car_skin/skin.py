@@ -20,7 +20,7 @@ PALETTE = {
     'glass': (62,94,102), 'red': (247,39,32), 'lime': (231,248,42),
     'lamp': (251,252,244), 'trim': (40,45,51), 'graphite': (45,54,65),
     'white': (200,207,210), 'lens': (114,143,164), 'shadow': (16,19,24),
-    'livery': (36,44,54)
+    'livery': (36,44,54), 'backing': (0,0,0)
 }
 
 def rotated(a):
@@ -29,6 +29,8 @@ def rotated(a):
 def fmt(x):
     if not np.isfinite(float(x)):
         raise ValueError('Non-finite coordinate')
+    if x==1.e-6:
+        return '0.000001'
     return format(float(x), '.14g')
 
 def vector(parent, tag, xyz):
@@ -90,9 +92,12 @@ def document(parts, name, budget, palette, core):
             if owners[e] > 2:
                 raise ValueError(f'{k}: three skins share edge {j}, give the fin its own rim')
             ring.append(edges[e])
-        gid, d = add(73, k, v[0], .1)
-        expected[gid] = (k, Spec(v,c,pos=v[0],scale=(.1,)*3,thickness=thickness))
-        rgb = np.asarray(paints[mat], float)/255
+        # The tiny scale belongs to the new backing skin only. Nodes and
+        # curved-edge points remain in full machine coordinates.
+        scale=1.e-6 if mat=='backing' else .1
+        gid, d = add(73, k, v[0], scale)
+        expected[gid] = (k, Spec(v,c,pos=v[0],scale=(scale,)*3,thickness=thickness))
+        rgb = np.asarray((0,0,0) if mat=='backing' else paints[mat], float)/255
         if rgb.shape!=(3,) or not np.all((rgb>=0)&(rgb<=1)):
             raise ValueError(f'{k}: RGB must be in 0..255')
         _, sat, lum = colorsys.rgb_to_hsv(*rgb)

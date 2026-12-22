@@ -8,7 +8,14 @@ from shape_check import angle
 from style_review import Review, View, board, digest
 
 
-def scan(a, b, paint, body, region, half_width, view):
+def position(view,b,yy,xx):
+    """Observed author-space sample nearest to the centre of the flagged pixels."""
+    uv=np.column_stack([xx-view.w/2,yy-view.h/2])/view.scale+view.frame[0]
+    xyz=(np.c_[uv,b[0][yy,xx]]@view.basis)[:,[2,1,0]]*[1,1,-1]
+    k=np.linalg.norm(xyz-np.median(xyz,axis=0),axis=1).argmin()
+    return np.round(xyz[k],1).tolist()
+
+def scan(a, b, paint, body, region, half_width, view, walls=None):
     """Compare normal changes across seams of any orientation and inside large faces."""
     z, n, i = a
     d, m, j = b
@@ -41,10 +48,11 @@ def scan(a, b, paint, body, region, half_width, view):
             return np.max([abs(view.strip(norm[l][bad], t)-view.strip(norm[r][bad], t))
                            for t in (0., 2.094, 4.189)], axis=0)
         delta = contrast(m) - contrast(n)
-        for u, v, yy, xx, src, val, gain in zip(j[l][bad], j[r][bad], y[bad], x[bad],
-                                              ref[bad], dst[bad], delta):
+        rim=np.zeros(len(y),bool) if walls is None else (walls[l]|walls[r])
+        for u, v, yy, xx, src, val, gain, sidewall in zip(j[l][bad], j[r][bad], y[bad], x[bad],
+                                              ref[bad], dst[bad], delta,rim[bad]):
             key = tuple(sorted((int(u), int(v))))
-            records.setdefault(key, []).append((yy, xx, src, val, gain))
+            records.setdefault(key, []).append((yy, xx, src, val, gain, sidewall))
     rows = []
     for ids, pts in records.items():
         pts = np.unique(np.asarray(pts), axis=0)
@@ -53,11 +61,13 @@ def scan(a, b, paint, body, region, half_width, view):
             continue
         yy, xx = pts[:, :2].astype(int).T
         hot[yy, xx] = True
-        s, t, delta = np.median(pts[:, 2:], axis=0)
+        s, t, delta = np.median(pts[:, 2:5], axis=0)
+        rim_only = ids[0]==ids[1] and pts[:,5].all()
         rows.append(dict(pair=ids, src=round(float(s), 1), bsg=round(float(t), 1),
+                         xyz_mm=position(view,b,yy,xx),
                          extent_mm=round(float(length), 1), samples=len(pts),
                          strip_delta=round(float(delta), 3),
-                         kind='joint' if ids[0]!=ids[1] else 'buckle'))
+                         kind='joint' if ids[0]!=ids[1] else ('rim' if rim_only else 'buckle')))
     return sorted(rows, key=lambda p: -p['samples']), hot, int(valid.sum())
 
 
@@ -101,7 +111,8 @@ def reversal(a,b,paint,body,region,half_width,view):
     rows=[]
     for key,values in samples.items():
         s,t=np.median(values,axis=0)
-        rows.append(dict(panel=key, samples=len(values),src=round(float(s),1),bsg=round(float(t),1)))
+        rows.append(dict(panel=key, samples=len(values),src=round(float(s),1),bsg=round(float(t),1),
+                         xyz_mm=position(view,b,*np.where(hot&(j==key)))))
     return rows,hot
 
 
@@ -128,10 +139,16 @@ def inspect(r):
             tiles, evidence, ids, coverage = [], [], set(), []
             for label, eye in [('rear', [-1, .40, sign*1.08]), ('high', [-.75, 1.1, sign*.68])]:
                 v = View(eye, [-z, y, sign*x], span, 620, 348)
-                a, b = v.read(r.src), v.read(r.dst)
+                a = v.read(r.src)
+                # Rasterize the wall flag together with the owner. Keep every flagged
+                # pixel, and distinguish a thickness edge from a folded panel interior.
+                p,n,i=r.dst
+                d,m,packed=v.read((p,n,2*i+getattr(r,'walls',0)))
+                b=d,m,packed//2
+                walls=(packed>=0)&(packed%2==1)
                 world = v.world(b)[:, :, [2, 1, 0]]*[sign, 1, -1]
                 mask = ((world >= limits[:, 0]) & (world <= limits[:, 1])).all(-1)
-                rows, hot, count = scan(a, b, r.paint, r.body, mask, r.w, v)
+                rows, hot, count = scan(a, b, r.paint, r.body, mask, r.w, v, walls)
                 bends, amber=reversal(a, b, r.paint, r.body, mask, r.w, v)
                 for bend in bends:
                     bend['camera']=label
@@ -155,17 +172,24 @@ def inspect(r):
                                   ('BSG / light '+str(k+1), v.shade(b, phase))])
             image = 'flow-%d-%s.png' % (idx, side)
             board(r.out / image, tiles)
-            pairs = sorted(set(tuple(p['pair']) for p in evidence))
-            status = '返修' if pairs or turns else '待核' if min(coverage) < 1000 else '未触发'
+            pairs = sorted(set(tuple(p['pair']) for p in evidence if p['kind']!='rim'))
+            rims = sorted(set(p['pair'][0] for p in evidence if p['kind']=='rim'))
+            status = '返修' if pairs or turns else '待核' if rims or min(coverage) < 1000 else '未触发'
             notes = [f'两视角有效像素 {coverage}，突折组合 {len(pairs)} 组，反弯涉及 {len(set(p["panel"] for p in turns))} 张面。']
             for u, w in pairs:
                 notes.append(f'#{u} {r.names[u]}　#{w} {r.names[w]}')
+            for u in rims:
+                notes.append(f'#{u} {r.names[u]} 仅采到加厚侧壁与面片的转角，核对露边和缝隙。')
             for turn in turns:
                 idx_panel=turn["panel"]
-                notes.append(f'反弯 #{idx_panel} {r.names[idx_panel]} {turn["camera"]}，转角余量 {turn["src"]}° → {turn["bsg"]}°')
+                notes.append(f'反弯 #{idx_panel} {r.names[idx_panel]} {turn["camera"]}，位置 {turn["xyz_mm"]} mm，转角余量 {turn["src"]}° → {turn["bsg"]}°')
             r.record(title, side, status, ids, image,
                      dict(priority=evidence, reversals=turns, notes=notes, box=limits.tolist(), samples=coverage),
                      '橙色标出原模近乎平顺而存档突折的区域。同号表示面内扭折。黄色为更大范围内的额外反弯。检查条光有无夹尖、反弯及横断。先重排大面和端点，再调弧高。')
+
+
+    from shoulder_review import inspect as inspect_shoulder
+    inspect_shoulder(r)
 
 
 def main():

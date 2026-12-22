@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 import json
 import numpy as np
-from skin import Spec, Surface, publish, read_bsg
+from skin import Spec, Surface, publish, read_bsg, rotated
 from survey import offsets
 
 MIRROR=np.array([-1.,1.,1.])
@@ -86,11 +86,97 @@ class Car:
         """Span both sides, from positive half-width points a and b."""
         self.panel(name,[mirror(a),a,b,mirror(b)],paint,**kw)
 
+    def shoulder(self,name,inner,ridge,outer,*,mids=None,paint='body',mm=.5):
+        """Three front-to-back rails on +X. Return right tags and crease pairs for refine.
+        mids maps (rail index, span index) to a shared point on a longitudinal edge.
+        Each cross section may sweep in Z. Use separate panel() calls for asymmetry.
+        """
+        rails=np.asarray([inner,ridge,outer],float)
+        if (rails.ndim!=3 or rails.shape[2]!=3 or rails.shape[1]<2 or
+                not np.isfinite(rails).all() or np.any(rails[:,:,0]<=0) or
+                np.any(np.diff(rails[:,:,2],axis=1)<=0) or
+                np.any(np.linalg.norm(np.diff(rails,axis=0),axis=2)<1e-4)):
+            raise ValueError('Use three distinct positive-side rails ordered towards the tail')
+        mids={} if mids is None else mids
+        spans=rails.shape[1]-1
+        for (line,i),p in mids.items():
+            if line not in range(3) or i not in range(spans) or np.shape(p)!=(3,) or not np.isfinite(p).all():
+                raise ValueError('Invalid longitudinal edge or arc point')
+        pairs=[]
+        for i in range(spans):
+            tags=[]
+            for j,part in enumerate(('upper','lower')):
+                label=f'{name}_{part}{i}'
+                v=[rails[j,i],rails[j+1,i],rails[j+1,i+1],rails[j,i+1]]
+                bows={k:mids[t,i] for k,t in [(1,j+1),(3,j)] if (t,i) in mids}
+                self.panel(label,v,paint,bows=bows,mm=mm,pair=True,group=name)
+                tags.append(label+'_R')
+            pairs.append(tuple(tags))
+        return [tag for pair in pairs for tag in pair],pairs
+
+    def backing(self,name,vertices,*,bows=None,pair=False,group='backing'):
+        """New zero-black ID73 liner. Never use this for structural thickness."""
+        self.panel(name,vertices,'backing',mm=1.,bows=bows,pair=pair,group=group)
+
+    def wheel_cover(self,name,inner,lip,mids,spine,*,feet=None,pair=True):
+        """Two cupped ID73 skins per wheel. Positive half, front to rear.
+        lip: five arch corners, mids: four edge through-points. Both halves
+        share a curved rib from the inboard foot to the outside crown.
+        """
+        a,b,c,d=map(lambda x:np.asarray(x,float),(inner,lip,mids,spine))
+        if (a.shape!=(3,) or b.shape!=(5,3) or c.shape!=(4,3) or d.shape!=(3,)
+            or not (0<a[0]<b[2,0] and a[1]<b[2,1] and np.all(np.diff(b[:,2])>0))):
+            raise ValueError('Use a positive inboard foot and a five-corner arch, front to rear')
+        if feet is None:
+            feet=[a+(q-a)*[.28,.5,.73] for q in b[::4]]
+        if np.shape(feet)!=(2,3) or not all(np.isfinite(x).all() for x in (a,b,c,d,feet)):
+            raise ValueError('Expected two finite lower through-points')
+        for side,i in [('front',0),('rear',4)]:
+            j=1 if i==0 else 3
+            self.backing(name+'_'+side,[a,b[i],b[j],b[2]],pair=pair,group='wheel_cover',
+                         bows={0:feet[i//4],1:c[min(i,j)],2:c[min(j,2)],3:d})
+
     def axle(self,name,x,y,z,radius,width):
         angles=np.arange(8)*np.pi/4
         p=[[x,y+radius*np.cos(a),z+radius*np.sin(a)] for a in angles]
         self.panel(name,p[::2],'tyre',mm=width,bows=dict(enumerate(p[1::2])),
                    pair=True,group='wheels')
+
+    def tune_starts(self,names=None,threshold=.82):
+        """Try cyclic starts, preserving winding and shared curves. Inspect the new interior.
+        Run after shaping. Mirrored pairs use the same shift, scored on the worse side.
+        """
+        from audit import normal_score
+        todo=dict.fromkeys(self.parts if names is None else names)
+        changes={}
+        raw=self.build()
+        while todo:
+            key=next(iter(todo))
+            del todo[key]
+            group=[key]
+            if key.endswith(('_R','_L')):
+                mate=key[:-1]+('L' if key.endswith('_R') else 'R')
+                if mate in self.parts and np.array_equal(self.parts[key][2],mirror(self.parts[mate][2])):
+                    group.append(mate)
+                    todo.pop(mate,None)
+            def score(tag,shift):
+                _,mat,p,m,t=raw[tag]
+                p,m=[rotated(np.roll(x,shift,axis=0)) for x in (p,m)]
+                size=1e-6 if mat=='backing' else .1
+                s=Surface(Spec(p,m,pos=p[0],scale=(size,)*3,thickness=t))
+                quality=normal_score(s,*s.mesh())
+                return quality if np.isfinite(quality) else -1.
+            start=min(score(name,0) for name in group)
+            if start>=threshold:continue
+            trials=[start]+[min(score(name,k) for name in group)
+                            for k in range(1,len(raw[key][2]))]
+            k=int(np.argmax(trials))
+            if not k or trials[k]-start<1e-5:continue
+            for name in group:
+                g,m,v,h=self.parts[name]
+                self.parts[name]=(g,m,np.roll(v,k,axis=0),h)
+            changes[key]=dict(shift=k,tags=group,before=start,after=trials[k])
+        return changes
 
     def build(self):
         result={}
@@ -105,7 +191,7 @@ class Car:
         report=publish(self.build(),path,budget,palette,np.array(core_mm)*self.scale/1000,
                        replace=replace)
         report.update(scale=self.scale,groups=dict(Counter(x[0] for x in self.parts.values())))
-        report['index']=[dict(index=i,name=k,guid=gid,paint=self.parts[k][1])
+        report['index']=[dict(index=i,name=k,guid=gid,paint=self.parts[k][1],group=self.parts[k][0])
                          for i,(k,(gid,_)) in enumerate(zip(self.parts,read_bsg(path)))]
         path.with_suffix('.parts.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
         return report

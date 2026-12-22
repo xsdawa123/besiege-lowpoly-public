@@ -9,7 +9,7 @@ from skin import Spec, Surface
 
 
 class Highlights(unittest.TestCase):
-    def sample(self, same=False, reference=False, separated=False, plain=False):
+    def sample(self, same=False, reference=False, separated=False, plain=False, walls=False):
         v=View([-1,.4,1.08],[0,0,0],96,96,72)
         y,x=np.indices((72,96))
         mask=x+y>=78
@@ -22,7 +22,13 @@ class Highlights(unittest.TestCase):
         j=mask.astype(int)*int(not same)
         a=(d,m if reference else n,np.zeros_like(j))
         b=(d,m,j)
-        return scan(a,b,np.ones(1,bool),np.ones(2,bool),np.ones_like(mask),900,v)
+        return scan(a,b,np.ones(1,bool),np.ones(2,bool),np.ones_like(mask),900,v,mask if walls else None)
+
+    def test_rim_keeps_visible_evidence_and_real_joints(self):
+        rows,marked,_=self.sample(same=True,walls=True)
+        self.assertTrue(marked.any())
+        self.assertEqual(rows[0]['kind'],'rim')
+        self.assertEqual(self.sample(walls=True)[0][0]['kind'],'joint')
 
     def test_diagonal_seam(self):
         rows,mask,n=self.sample()

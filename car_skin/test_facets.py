@@ -1,7 +1,7 @@
 """No car files or history needed. Run from a clean checkout."""
 import unittest
 import numpy as np
-from facet_review import point,pointed,lost_point,sweep,neighbours,split_runs,compare_edges
+from facet_review import point,pointed,lost_point,sweep,neighbours,split_runs,compare_edges,centre_runs
 
 class Cases(unittest.TestCase):
     def test_same_outline_endpoints_distinct_tip(self):
@@ -23,6 +23,15 @@ class Cases(unittest.TestCase):
         self.assertEqual(k.tolist(),[1,-1])
         self.assertEqual(d[0],7)
         self.assertFalse(np.isfinite(d[1]))
+    def test_two_sided_tail_seam(self):
+        a=np.array([[0.,1.,-300.],[10.,2.,0.]])
+        b=np.array([[10.,2.,0.],[0.,1.,300.]])
+        found=centre_runs([(0,a),(1,b),(2,b),(3,b+[0,2,0])],[True,True,False,True],1000)
+        self.assertEqual(len(found),1)
+        self.assertEqual(found[0][0],(0,1))
+        self.assertEqual(found[0][1].shape,(3,3))
+        self.assertEqual(len(centre_runs([(0,found[0][1])],[True],1000)),1)
+
     def test_curved_joint(self):
         x=np.linspace(-1,1,33)
         a=np.column_stack([x*0,10+x**2,x])

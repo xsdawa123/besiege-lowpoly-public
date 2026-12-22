@@ -153,6 +153,21 @@ def compare_edges(p,q):
     diff=[np.interp(x,p[:,2],p[:,k])-np.interp(x,q[:,2],q[:,k]) for k in [0,1]]
     return np.hypot(*diff),diff[1],x
 
+def centre_runs(runs,body,w):
+    """Return single edges or split left/right arcs with a shared centre vertex."""
+    result=[]
+    for i,p in runs:
+        if p[0,2]>-.21*w:continue
+        if p[-1,2]>=.21*w:
+            result.append(((i,),p))
+            continue
+        if abs(p[-1,2])>.001*w:continue
+        for j,q in runs:
+            if i==j or body[i]!=body[j] or q[-1,2]<.21*w:continue
+            if np.linalg.norm(p[-1]-q[0])>.001:continue
+            result.append(((i,j),np.vstack([p,q[1:]])))
+    return result
+
 def tail(r,edges,View,board):
     w=r.w;end=r.start+r.length
     allowed=~(r.red|r.white|r.glass)
@@ -161,15 +176,16 @@ def tail(r,edges,View,board):
         if not allowed[i]:continue
         for p in ring:
             if p[-1,2]<p[0,2]:p=p[::-1]
-            if p[0,2]>-.21*w or p[-1,2]<.21*w:continue
+            if p[0,2]>-.21*w and p[-1,2]<.21*w:continue
             if -p[:,0].mean()<end-.10*r.length:continue
             if not .51<(p[:,1].mean()-r.ground)/r.h<.87:continue
             runs.append((i,p))
+    runs=centre_runs(runs,r.body,w)
     candidates=[]
     for i,p in runs:
-        if not r.body[i]:continue
+        if not r.body[i[0]]:continue
         for j,q in runs:
-            if r.body[j]:continue
+            if r.body[j[0]]:continue
             item=compare_edges(p,q)
             if item is None:continue
             gap,dy,x=item
@@ -179,7 +195,7 @@ def tail(r,edges,View,board):
     centre=[-end+.04*r.length,r.ground+.70*r.h,0]
     if best:
         _,i,j,gap,dy,x,p=best
-        ids=[i,j];centre=p[len(p)//2]
+        ids=list(i+j);centre=p[np.argmin(abs(p[:,2]))]
         bad=bool(np.mean(dy>.006*w)>.15)
         status='返修' if bad else '待核' if np.max(gap)>.009*w else '未触发'
         info=dict(vertical_mm=round(float(np.max(np.abs(dy))),2),distance_mm=round(float(max(gap)),2),

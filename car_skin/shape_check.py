@@ -59,14 +59,18 @@ def source(path,front='-Z',up='+Y',unit_mm=1000,origin=(0,0,0),with_tags=False,o
     mesh=p,q,np.array(tag)
     return (mesh,labels) if with_tags else mesh
 
-def model(path,scale):
-    p,n,_=read_mesh(path);ids=[]
+def model(path,scale,*,with_walls=False):
+    p,n,_=read_mesh(path);ids=[];walls=[]
     for i,(_,s) in enumerate(read_bsg(path)):
-        v,t=Surface(s).mesh();x=v[t]
+        surface=Surface(s)
+        v,t=surface.mesh();x=v[t]
         good=np.linalg.norm(np.cross(x[:,1]-x[:,0],x[:,2]-x[:,0]),axis=1)>1e-10
         ids.extend([i]*int(good.sum()))
+        if with_walls:
+            walls.append(np.flatnonzero(good)>=4*surface.width*surface.height)
     if len(p)!=len(ids):raise ValueError("Read-back face ownership mismatch")
-    return p*1000/scale,n,np.array(ids)
+    result=p*1000/scale,n,np.array(ids)
+    return (result,np.concatenate(walls)) if with_walls else result
 
 def buf(mesh,cam,w,h,frame):
     p,n,labels=mesh

@@ -6,7 +6,8 @@ from PIL import Image
 from skin import Surface, read_bsg, rotated
 
 VIEWS = dict(front=(1,.60,.90), rear=(-1,.52,-1), side=(0,0,1),
-             nose=(1,0,0), tail=(-1,0,0), top=(0,1,0), low=(.48,-.12,1))
+             nose=(1,0,0), tail=(-1,0,0), top=(0,1,0), low=(.48,-.12,1),
+             bottom=(0,-1,0), high_rear=(-1,1.1,.45))
 
 def unit(x):
     return x/np.maximum(np.linalg.norm(x,axis=-1,keepdims=True),1.e-12)
@@ -29,7 +30,11 @@ def read_mesh(path):
         keep = np.linalg.norm(normal,axis=1)>1.e-10
         vn = np.repeat(unit(normal)[:,None],3,axis=1)
         # Skin interiors are smooth. Thickness walls keep their own normals.
-        grid_n = surface.grid()[1].reshape(-1,3)
+        # grid() is local, while mesh() already includes this block's transform.
+        # Row-vector normals use the inverse, including nonuniform block scales.
+        grid_n = unit(surface.grid()[1].reshape(-1,3) @ surface.inv)
+        if np.linalg.det(surface.linear) < 0:
+            grid_n = -grid_n
         count = 4*surface.width*surface.height
         vn[:count] = np.vstack([grid_n,-grid_n])[faces[:count]]
         points.append(p[keep])

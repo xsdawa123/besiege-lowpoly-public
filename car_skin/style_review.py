@@ -273,7 +273,7 @@ class Review:
         self.out.mkdir(parents=True,exist_ok=True)
         self.cfg=json.loads(args.layout.read_text(encoding='utf-8-sig')) if args.layout else {}
         self.src,labels=source(args.obj,args.front,args.up,args.unit_mm,args.origin,True,args.omit)
-        self.dst=model(args.save,args.scale)
+        self.dst,self.walls=model(args.save,args.scale,with_walls=True)
         self.names,self.body,self.white,self.red,self.glass=owners(args.save)
         if not self.body.any():raise ValueError("No painted surfaces identified")
         self.lo,self.hi=bounds_by_id(self.dst,len(self.names))
@@ -557,6 +557,8 @@ a{{color:#056377;text-decoration:none}}nav a{{margin-right:1.25rem;display:inlin
 <p>剪影不参与造型排序。提示只用于定位。先核对选区、真实棱线与遮挡，再决定保留或重铺。未触发仍需查看图片和整车。</p>
 <nav>"""
     groups=list(dict.fromkeys(x['task'] for x in items))
+    if doc.get('creases'):
+        header+='<a href="creases/index.html">棱与曲面双向对照</a>'
     parts=[header]+[f'<a href="#t{i}">{k}</a>' for i,k in enumerate(groups)]
     parts.append('<a href="review.json">测量数据</a></nav></header>')
     for i,k in enumerate(groups):
@@ -592,6 +594,7 @@ def main():
     p.add_argument('--omit')
     p.add_argument('--origin',nargs=3,type=float,default=[0,0,0])
     p.add_argument('--layout',type=Path)
+    p.add_argument('--creases',action='store_true',help='Also track signed folds and smooth areas in both directions')
     p.add_argument('--strict',action='store_true')
     a=p.parse_args()
     if not np.isfinite(a.scale) or not a.scale>0:p.error('scale must be positive')
@@ -599,9 +602,13 @@ def main():
     ok=structure['components']==1 and not structure['normal_suspects'] and structure['parts']<=a.budget
     r=Review(a)
     results=r.run()
+    if a.creases:
+        from crease_review import save_report, crosscheck
+        tracks=save_report(r.src,r.dst,r.out/'creases',a.obj,a.save)
+        crosscheck(tracks,results)
     doc=dict(name=a.save.name,source_sha256=digest(a.obj),structure=structure,structural_ok=ok,
              budget=a.budget,scale=a.scale,front=a.front,up=a.up,unit_mm=a.unit_mm,origin=a.origin,
-             omit=a.omit,layout=r.layout,overrides=r.cfg,checks=results)
+             omit=a.omit,layout=r.layout,overrides=r.cfg,checks=results,creases=a.creases)
     (r.out/'review.json').write_text(json.dumps(doc,indent=2,ensure_ascii=False,allow_nan=False,
                                    default=lambda value:value.item()),encoding='utf-8')
     page(r.out,doc)

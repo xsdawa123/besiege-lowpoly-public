@@ -1,6 +1,8 @@
 """Inspect a car shell using thick triangle intersections and surface normals."""
 import argparse
 import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
 import numpy as np
 from skin import Surface, read_bsg, validate
 from preview import unit
@@ -47,8 +49,51 @@ def normal_score(s,xyz,faces):
         dot[0,:,[0,2]]=1   # collapsed edge at triangle apex
     return float(min(np.linalg.norm(n,axis=1).min(),dot.min()))
 
-def audit(path,budget):
+def cover_check(path,sha256):
+    """Check the actual ID73 scale, pair count and shared rib from a matching manifest."""
+    manifest=Path(path).with_suffix('.parts.json')
+    if not manifest.exists():return {'ok':False,'issues':['Missing .parts.json']}
+    data=json.loads(manifest.read_text(encoding='utf-8-sig'))
+    rows=data.get('index',[])
+    blocks=[b for b in ET.parse(path).iter('Block') if b.get('id')=='73']
+    if (sha256!=data.get('sha256') or len(rows)!=len(blocks) or
+        any(b.get('guid')!=r.get('guid') or 'group' not in r for b,r in zip(blocks,rows))):
+        return {'ok':False,'issues':['Stale or incompatible .parts.json']}
+    issues=[]
+    edges={}
+    centres={}
+    tires=[]
+    liners=[]
+    blacks=[]
+    for i,((_,spec),b,r) in enumerate(zip(read_bsg(path),blocks,rows)):
+        fields={x.get('key'):x for x in b.find('Data')}
+        backing=r['paint']=='backing'
+        tiny=all(x==1e-6 for x in spec.scale)
+        if tiny!=backing or (backing and any(float(ch.text)!=0 for ch in fields['bmt-hue'])):
+            issues.append(f'Check scale or black color at #{i}')
+        if backing:blacks.append(i)
+        if r['group']=='floor':issues.append(f'Full floor panel #{i}')
+        if r['group'] not in ('wheel_cover','wheels'):continue
+        xyz=Surface(spec).mesh()[0]
+        centres[i]=(xyz.min(0)+xyz.max(0))/2
+        if r['group']=='wheels':
+            tires.append(i)
+        else:
+            liners.append(i)
+            edges[i]=set(fields['edges'].text.split('|'))
+            if not backing or len(edges[i])!=4:issues.append(f'Expected black quad at #{i}')
+    pairs={i:[] for i in tires}
+    if not tires:issues.append('No wheels group')
+    for i in liners:
+        if tires:pairs[min(tires,key=lambda j:np.linalg.norm(centres[j]-centres[i]))].append(i)
+    for k,pair in pairs.items():
+        if len(pair)!=2 or len(edges[pair[0]] & edges[pair[1]])!=1:
+            issues.append(f'Check two covers and shared edge near wheel #{k}')
+    return dict(ok=not issues,issues=issues,backing_count=len(blacks),wheel_pairs=pairs)
+
+def audit(path,budget,check_covers=False):
     report=validate(path,budget)
+    if check_covers:report['covers']=cover_check(path,report['sha256'])
     bounds=[]
     suspects=[]
     for idx,(guid,spec) in enumerate(read_bsg(path)):
@@ -86,8 +131,10 @@ if __name__=='__main__':
     p.add_argument('save')
     p.add_argument('--budget',type=int,required=True)
     p.add_argument('--strict',action='store_true')
+    p.add_argument('--check-covers',action='store_true',help='Require matching Car.save manifest and two shared-rib liners per wheel')
     args=p.parse_args()
-    result=audit(args.save,args.budget)
+    result=audit(args.save,args.budget,args.check_covers)
     print(json.dumps(result,indent=2))
-    if args.strict and (result['normal_suspects'] or result['components']!=1):
+    if args.strict and (result['normal_suspects'] or result['components']!=1 or
+                        (args.check_covers and not result['covers']['ok'])):
         raise SystemExit(1)

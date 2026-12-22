@@ -68,15 +68,30 @@ def normals(verts,controls,W,penalties=None):
     return n.reshape(*verts.shape[:-2],6,6,3)
 
 
-def refine(car,tags,knots,*,allow=None,protect=(),steps=10,limit=19,reg=.34,curve=.15,locked=(),bend=.0,guard=0.,weights=None):
+def refine(car,tags,knots,*,allow=None,protect=(),steps=10,limit=19,reg=.34,curve=.15,locked=(),bend=.0,guard=0.,weights=None,shoulder_angles=None):
     """Adjust selected right-side rails, reflect across X. Protect source styling folds.
     tags include only coupled panels. knots are shared corner positions allowed to move.
     allow and locked are optional sets of edges. protect lists panel pairs with a true crease.
+    shoulder_angles maps protected (upper,lower) pairs to a signed outward cross-slope
+    change in degrees, either constant or [front,rear]. The ridge itself stays fixed
+    unless its end points are explicitly included in knots.
     """
     pv=[car.parts[t][2] for t in tags]
     rows=[[edge(a,b) for a,b in zip(v,np.roll(v,-1,axis=0))] for v in pv]
     locked=set(locked)
     excluded={frozenset(pair) for pair in protect}
+    folds=[]
+    for (upper,lower),degrees in (shoulder_angles or {}).items():
+        i,j=tags.index(upper),tags.index(lower)
+        shared=set(rows[i])&set(rows[j])
+        target=np.broadcast_to(np.asarray(degrees,float),(2,))
+        if (i==j or len(shared)!=1 or not np.isfinite(target).all() or np.max(abs(target))>=90):
+            raise ValueError('Use adjacent shoulder panels and angles strictly within +/-90 degrees')
+        e=shared.pop()
+        k,h=rows[i].index(e),rows[j].index(e)
+        if pv[i][k,2]>pv[i][(k+1)%len(pv[i]),2]:target=target[::-1]
+        folds.append((i,k,j,h,not np.allclose(pv[i][k],pv[j][h]),np.radians(np.linspace(*target,6))))
+        excluded.add(frozenset((upper,lower)))
     links=[]
     importance={frozenset(k):v for k,v in (weights or {}).items()}
     for i,q in enumerate(rows):
@@ -86,7 +101,7 @@ def refine(car,tags,knots,*,allow=None,protect=(),steps=10,limit=19,reg=.34,curv
                 if e in rows[j] and (allow is None or e in allow) and e not in locked:
                     h=rows[j].index(e)
                     links.append((i,k,j,h,not np.allclose(pv[i][k],pv[j][h])))
-    if not links:raise ValueError('No shared edges in the selected faces')
+    if not links and not folds:raise ValueError('No shared edges in the selected faces')
     free=list(dict.fromkeys(rows[i][k] for i,k,*_ in links if min(p[0] for p in rows[i][k])>0))
     free=[e for e in free if np.linalg.norm(np.subtract(*list(e)))>60]
     start=[tuple(np.round(p,5)) for p in knots]
@@ -138,6 +153,14 @@ def refine(car,tags,knots,*,allow=None,protect=(),steps=10,limit=19,reg=.34,curv
                 h=H[:,t]
                 bands[i]=([h[:,0],h[:,:,-1],h[:,-1,::-1],h[:,::-1,0]]
                         if P.shape[1]==4 else [h[:,:,0],h[:,-1],h[:,::-1,-1]])
+        for i,k,j,h,rev,target in folds:
+            a,b=bands[i][k],bands[j][h]
+            if rev:b=b[:,::-1]
+            # Compare projected slopes modulo pi so flipped windings agree.
+            delta=np.arctan2(b[...,0],b[...,1])-np.arctan2(a[...,0],a[...,1])
+            error=(delta-target+np.pi/2)%np.pi-np.pi/2
+            wt=importance.get(frozenset((tags[i],tags[j])),1.)
+            errs.append(wt*error*[.50,1,1,1,1,.50])
         for i,k,j,h,rev in links:
             a,b=bands[i][k],bands[j][h]
             if rev:b=b[:,::-1]

@@ -68,7 +68,10 @@ f -1 -2 -3 -4
             rows=measure(tri,4)
             c=build(dict(scale=2,rows=rows))
             r=c.save(p.with_suffix('.bsg'),60)
-            self.assertEqual(r['parts'],54)
+            self.assertEqual(r['parts'],51)
+            self.assertFalse(any(name.startswith('floor') for name in c.parts))
+            closed=build(dict(scale=2,rows=rows,close_floor=True))
+            self.assertEqual(len(closed.parts)+1,54)
             self.assertTrue(r['dimensions'][0]>r['dimensions'][2])
 
     def test_bad_edges(self):

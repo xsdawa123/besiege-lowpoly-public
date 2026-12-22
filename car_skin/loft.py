@@ -53,7 +53,7 @@ def build(model):
             name=f'row{i}_{j}'
             if name not in skip:
                 c.panel(name,[a[j],a[j+1],b[j+1],b[j]],pair=True,group='loft')
-        if f'floor{i}' not in skip:
+        if model.get('close_floor', False) and f'floor{i}' not in skip:
             c.band(f'floor{i}',a[-1],b[-1],'carbon',group='floor')
     for name,row in [('nose',rows[0]),('tail',rows[-1])]:
         if name in skip:
