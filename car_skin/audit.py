@@ -49,9 +49,9 @@ def normal_score(s,xyz,faces):
         dot[0,:,[0,2]]=1   # collapsed edge at triangle apex
     return float(min(np.linalg.norm(n,axis=1).min(),dot.min()))
 
-def cover_check(path,sha256):
+def cover_check(path,sha256,manifest=None):
     """Check the actual ID73 scale, pair count and shared rib from a matching manifest."""
-    manifest=Path(path).with_suffix('.parts.json')
+    manifest=Path(manifest) if manifest is not None else Path(path).with_suffix('.parts.json')
     if not manifest.exists():return {'ok':False,'issues':['Missing .parts.json']}
     data=json.loads(manifest.read_text(encoding='utf-8-sig'))
     rows=data.get('index',[])
@@ -91,9 +91,9 @@ def cover_check(path,sha256):
             issues.append(f'Check two covers and shared edge near wheel #{k}')
     return dict(ok=not issues,issues=issues,backing_count=len(blacks),wheel_pairs=pairs)
 
-def audit(path,budget,check_covers=False):
+def audit(path,budget,check_covers=False,*,seal_dir=None,seal_width=1920,manifest=None):
     report=validate(path,budget)
-    if check_covers:report['covers']=cover_check(path,report['sha256'])
+    if check_covers:report['covers']=cover_check(path,report['sha256'],manifest)
     bounds=[]
     suspects=[]
     for idx,(guid,spec) in enumerate(read_bsg(path)):
@@ -124,6 +124,9 @@ def audit(path,budget,check_covers=False):
     groups.sort(key=len,reverse=True)
     report.update(normal_suspects=suspects,components=len(groups),
                   largest=len(groups[0]),smaller=groups[1:])
+    if seal_dir is not None:
+        from seal_check import check
+        report['seal']=check(path,seal_dir,report['sha256'],[item[0] for item in bounds],seal_width,manifest)
     return report
 
 if __name__=='__main__':
@@ -132,9 +135,16 @@ if __name__=='__main__':
     p.add_argument('--budget',type=int,required=True)
     p.add_argument('--strict',action='store_true')
     p.add_argument('--check-covers',action='store_true',help='Require matching Car.save manifest and two shared-rib liners per wheel')
+    p.add_argument('--check-seal',type=Path,metavar='DIR',help='Write multi-view open-bottom leak checks here')
+    p.add_argument('--seal-width',type=int,default=1920,help='Long edge of each diagnostic view, in pixels')
+    p.add_argument('--manifest',type=Path,help='Matching .parts.json when the BSG is installed separately')
     args=p.parse_args()
-    result=audit(args.save,args.budget,args.check_covers)
+    if args.manifest and not (args.check_covers or args.check_seal):
+        p.error('Use --manifest with --check-covers or --check-seal')
+    result=audit(args.save,args.budget,args.check_covers,seal_dir=args.check_seal,
+                 seal_width=args.seal_width,manifest=args.manifest)
     print(json.dumps(result,indent=2))
     if args.strict and (result['normal_suspects'] or result['components']!=1 or
-                        (args.check_covers and not result['covers']['ok'])):
+                        (args.check_covers and not result['covers']['ok']) or
+                        ('seal' in result and not result['seal']['ok'])):
         raise SystemExit(1)

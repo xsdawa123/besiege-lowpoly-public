@@ -557,6 +557,10 @@ a{{color:#056377;text-decoration:none}}nav a{{margin-right:1.25rem;display:inlin
 <p>剪影不参与造型排序。提示只用于定位。先核对选区、真实棱线与遮挡，再决定保留或重铺。未触发仍需查看图片和整车。</p>
 <nav>"""
     groups=list(dict.fromkeys(x['task'] for x in items))
+    if 'seal' in doc['structure']:
+        seal=doc['structure']['seal']
+        status='通过' if seal['ok'] else '返修'
+        header+=f'<a href="seal/index.html">密封性{status} · {seal["views"]} 机位</a>'
     if doc.get('creases'):
         header+='<a href="creases/index.html">棱与曲面双向对照</a>'
     parts=[header]+[f'<a href="#t{i}">{k}</a>' for i,k in enumerate(groups)]
@@ -598,7 +602,7 @@ def main():
     p.add_argument('--strict',action='store_true')
     a=p.parse_args()
     if not np.isfinite(a.scale) or not a.scale>0:p.error('scale must be positive')
-    structure=audit(a.save,a.budget)
+    structure=audit(a.save,a.budget,seal_dir=a.out/'seal' if a.strict else None)
     ok=structure['components']==1 and not structure['normal_suspects'] and structure['parts']<=a.budget
     r=Review(a)
     results=r.run()
@@ -612,11 +616,13 @@ def main():
     (r.out/'review.json').write_text(json.dumps(doc,indent=2,ensure_ascii=False,allow_nan=False,
                                    default=lambda value:value.item()),encoding='utf-8')
     page(r.out,doc)
+    if 'seal' in structure:
+        print('车身密封性', '通过' if structure['seal']['ok'] else '返修', r.out/'seal/index.html')
     for t in results:
         print(t['task'],t['side'],t['status'],t['panels'][:10])
     print(r.out/'index.html')
     if a.strict:
-        if not ok:return 1
+        if not ok or not structure['seal']['ok']:return 1
         if any(x['status']!='未触发' for x in results):return 2
     return 0
 

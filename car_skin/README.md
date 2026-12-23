@@ -8,6 +8,8 @@
 
 ## 可以直接发给新会话
 
+> 执行[敞底车壳密封检查](密封检查.md)。底盘允许敞开，车头、侧面、上方和尾部不能透空。执行第 5 节的严格复核，打开 `style/seal/index.html`，查穿透、远侧遮挡和长短边错弧。修后同机位复测，原件保留。
+
 > 阅读 car_skin/README.md、car_skin/曲面与省件.md 和 car_skin/造型自检.md 并实际运行工具。把我提供的 OBJ 做成《围攻》汽车外壳，上限 300 件含核心，车头朝 +X。不做内饰，底面敞开。每轮一张厚胎、两片共弧内衬，暗腔用 backing 三轴 0.000001 纯黑新蒙皮。每块连续车窗只用一件。按 crease_review 原模图逐区区分凸棱、凹折、缓弯和阶差，保留原有车顶与尾端折角。先识别朝向、单位、轮轴、玻璃、棱线和凹腔，再给每个区域分预算。按原车切截面，写本车专用的 Python 分件稿。侧进气口需有深度，每个连续暗腔用一片内封，口沿无需逐点互连。按实测保留鼻尖中折、灯下斜面与下唇折角。复查尾灯上沿接缝，尾部分层，平滑段检查切线，棱线上保留明确转折。每次导出都回读 BSG，执行第 5 节的 shape_check、audit 和 style_review --creases，打开报告和局部 PNG。自己查找被宽片抹掉的车头棱线、前后灯图案丢失、进气口碎片、镜体过度分件、后轮上方亮带断裂、后窗下角与车肩接缝突折、单片内部高光夹尖。按原模给出编号和图证，修完复跑再交预览和 BSG。禁止按全车 IoU 排名。不要把自动粗稿当成品，不覆盖旧存档，不上传原模。
 
 按任务替换件数。只要求预览时，回读用临时文件放在工作目录，先给图。用户要求了 BSG 时交付通过复核的新文件。全程在仓库根目录运行，私有输入放在 `input/`，每次建一个新的 `work/车型/版本/`。下方图纸尺寸均为示例，不能套到另一台车。
@@ -18,9 +20,11 @@
 
 ```sh
 python -m pip install -r car_skin/requirements.txt
+python -B -m unittest discover -s car_skin -p "test_*.py"
+# 仅复查装配、造型或密封时也可单独执行对应测试
 python car_skin/test_workflow.py
 python car_skin/test_style.py
-python -B -m unittest discover -s car_skin -p "test_*.py"
+python car_skin/test_seal.py
 python car_skin/example.py work/practice-01
 python car_skin/audit.py work/practice-01/coupe.bsg --budget 80 --strict
 ```
@@ -133,9 +137,9 @@ python work/car/build.py
 python car_skin/survey.py input/car.obj work/car/check-01 --front=+Z --up=+Y --scale 2 --save work/car/r01/car.bsg --clay
 python car_skin/preview.py work/car/r01/car.bsg work/car/r01/inlet.png --view low --focus 900 430 620 --span 940 --scale 2
 python car_skin/shape_check.py input/car.obj work/car/r01/car.bsg work/car/r01/shape --front=+Z --up=+Y --scale 2 --cuts 300 400 500 --start 200 --end 1000
-python car_skin/audit.py work/car/r01/car.bsg --budget 300 --strict
+python car_skin/audit.py work/car/r01/car.bsg --budget 300 --strict --check-seal work/car/r01/seal
 # 用 axle 和 wheel_cover 的有罩车还要复核内衬、共边与黑底
-python car_skin/audit.py work/car/r01/car.bsg --budget 300 --strict --check-covers
+python car_skin/audit.py work/car/r01/car.bsg --budget 300 --strict --check-covers --check-seal work/car/r01/seal
 python car_skin/style_review.py input/car.obj work/car/r01/car.bsg work/car/r01/style --creases --front=+Z --up=+Y --scale 2 --budget 300 --strict
 ```
 
@@ -147,6 +151,7 @@ python car_skin/style_review.py input/car.obj work/car/r01/car.bsg work/car/r01/
 
 | 检查 | 怎么判断 |
 |---|---|
+| [密封性](密封检查.md) | 严格造型复核自动执行 17 个机位及接边检查。看 `style/seal/index.html`，检查粉红漏空、橙黄深穿和长短边偏差。密封异常退出 1，造型待核或返修退出 2。不得把装配、同色遮盖或剪影重合当作密封通过。 |
 | 数量和读回 | 核心 1 件，零件不超额，GUID 和引用正确。从脚本保存时自动复算逐面网格，漂移大于 0.0001 格会中止。独立 audit 没有作者稿，漂移显示 null。 |
 | 轮廓和深度 | 打开 `comparison.png`，逐行核对同机位、同尺度的原模与回读壳。IoU 是前景交并比，仅用于检查朝向、比例和明显漏面。p50、p90 是共同可见像素沿视线的绝对深度差，单位毫米。前后正投影剪影可能完全相同，要另外看深度与分层。 |
 | 玻璃 | 单件窗的 RMS 和最大值按原始边缘顶点到回读折线单向测量。检查最差点和侧透视，排除局部鼓包或穿柱。 |
